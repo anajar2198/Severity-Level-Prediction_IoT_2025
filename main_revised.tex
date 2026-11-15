@@ -34,7 +34,7 @@
 \begin{abstract}
 False-data-injection attacks on current feedback can compromise the operation of inverter-fed motor drives. In heterogeneous multi-motor systems, installing monitoring sensors at each motor increases instrumentation requirements, while measurements at the shared point of common coupling (PCC) combine responses from different drives. This aggregation makes it difficult to detect small attacks, identify the affected motor, and distinguish injected-bias levels, limiting the use of centralized monitoring.
 This paper addresses these tasks using PCC voltage and current measurements, with motor-terminal currents evaluated separately as a reference. Multiscale electrical features and task-specific InceptionTime classifiers are validated on a platform containing an alternating current induction motor and a permanent magnet synchronous motor. The evaluation keeps complete recordings and their episodes separate across training, validation, and test sets and examines cross-motor adaptation and selective feature computation.
-PCC measurements achieve mean accuracies of 80.78\% for attack detection and 74.32\% for joint detection and motor localization, supporting monitoring without dedicated motor-terminal sensors. Severity classification remains more challenging, with 61.00\% accuracy. Target-domain fine-tuning improves cross-motor transfer, while feature pruning increases the processing rate by 85.18\% at 80.29\% balanced detection accuracy. These results establish the feasibility and current limitations of PCC monitoring on the tested heterogeneous drive platform.
+PCC measurements achieve mean accuracies of 80.78\% for attack detection and 78.49\% for joint detection and motor localization, supporting monitoring without dedicated motor-terminal sensors. Severity classification remains more challenging, with 61.00\% accuracy. Target-domain fine-tuning improves cross-motor transfer, while feature pruning retains 81.53\% balanced detection accuracy with 18 of 74 PCC features. These results establish the feasibility and current limitations of PCC monitoring on the tested heterogeneous drive platform.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -59,8 +59,8 @@ The main contributions of this work are as follows:
 
 \begin{itemize}
 \item \textbf{Nonintrusive FDIA monitoring in heterogeneous motor drives:} We develop and experimentally validate a PCC monitoring framework that combines LF, HF, and TD electrical features with task-specific InceptionTime classifiers, enabling attack detection, localization to the ACIM or PMSM, and injected-bias severity assessment without dedicated motor-terminal sensors.
-\item \textbf{Cross-motor adaptation with limited labeled data:} We evaluate a supervised adaptation strategy that fine-tunes a source-trained detector using complete labeled target-domain episodes, enabling a PCC balanced-accuracy gain of 21.43 percentage points for PMSM-to-ACIM transfer with a nominal 1\% target-episode budget.
-\item \textbf{Computationally efficient PCC monitoring:} We develop a reduced-feature inference pipeline that selects features using validation-set permutation importance and computes only the selected features and their required intermediate quantities, enabling an 85.18\% processing speedup with 18 of 74 features while retaining 80.29\% mean detection balanced accuracy.
+\item \textbf{Cross-motor adaptation with limited labeled data:} We evaluate a supervised adaptation strategy that fine-tunes a source-trained detector using complete labeled target-domain episodes, enabling a PCC balanced-accuracy gain of 21.62 percentage points for PMSM-to-ACIM transfer with a nominal 1\% target-episode budget.
+\item \textbf{Computationally efficient PCC monitoring:} We develop a reduced-feature inference pipeline that selects features using validation-set permutation importance and computes only the selected features and their required intermediate quantities, enabling detection with 18 of 74 features at 81.53\% mean balanced accuracy.
 \end{itemize}
 
 The remainder of this paper is organized as follows: Section~\ref{sec:relatedWorks} reviews related literature. Section~\ref{sec:system_data} describes the physical system and dataset construction, while Section~\ref{sec:method} details the proposed FDIA detection framework and feature pipeline. Experimental results and cross-domain adaptations are reported in Section~\ref{sec:results}. Section~\ref{sec:realtime} analyzes real-time deployment and latency, followed by a discussion of tradeoffs in Section~\ref{sec:discussion}. Section~\ref{sec:conclusion} concludes the paper.
@@ -424,9 +424,9 @@ The proposed pipeline supports online monitoring from trusted motor-terminal cur
 
 For the InceptionTime-based models, hyperparameter selection was performed separately for \texttt{fdia2} and \texttt{severity4} in the motor and PCC streams using validation-set balanced accuracy. The search varied depth (3/4/6), filters (16/24/32/48), bottleneck width (8/16/32), dropout (0.20/0.35/0.50), learning rate ($5\times10^{-4}$/$10^{-3}$), weight decay ($5\times10^{-5}$/$10^{-4}$), and batch size (64/128). Table~\ref{tab:search_top5_combined} summarizes the top-ranked configurations for both sensing streams across all three seeds.
 
-The same 100 candidate configurations were evaluated for two tasks, two sensing streams, and three recording partitions, totaling 1,200 training runs.
+The same 100 candidate configurations were evaluated for three classification tasks, two sensing streams, and three recording partitions, totaling 1,800 training runs.
 
-Training used Adam and weighted cross-entropy, assigning larger weights to less frequent classes. Each run used up to 60 epochs, with early stopping after 10 epochs without improved validation balanced accuracy. The learning rate was halved after three unimproved epochs, down to $10^{-6}$. The best checkpoint and configuration were selected independently within each recording partition using validation balanced accuracy; ties followed the fixed candidate order. Test results were not used for selection. The \texttt{fdia3} model retained the \texttt{severity4}-selected configuration for each stream and holdout and was trained from fresh weights with three outputs. Its checkpoint was selected by three-class validation balanced accuracy.
+Training used Adam and weighted cross-entropy, assigning larger weights to less frequent classes. Each run used up to 60 epochs, with early stopping after 10 epochs without improvement in the validation criterion. The learning rate was halved after three unimproved epochs, down to $10^{-6}$. The best checkpoint and configuration were selected independently within each recording partition using validation balanced accuracy for \texttt{fdia2} and \texttt{severity4}; ties followed the fixed candidate order. Test results were not used for selection. For \texttt{fdia3}, a separate 100-configuration search maximized F1 averaged within episodes over the normal and attacked-motor classes, subject to at least 95\% validation event-detection and localization recall for each motor. An attack is detected if any attack window raises an alarm; localization additionally requires the correct motor.
 
 Reported test metrics are mean $\pm$ sample standard deviation over the three holdouts. Precision, recall, and F1 are macro-averaged, and balanced accuracy is the mean class recall. The standard deviations describe variation across recording assignments and model initializations, rather than independent physical replications.
 
@@ -520,7 +520,7 @@ within each seed.
 
 Few-shot adaptation was evaluated by training on recordings targeting one motor and testing on recordings targeting the other. Two transfer directions were considered: ACIM $\rightarrow$ PMSM and PMSM $\rightarrow$ ACIM. For each direction, the detector was first trained using labeled source recordings and then evaluated directly on the target recordings. This \emph{source-only} setting quantifies cross-motor domain shift. Six source recordings were used for training and three for validation, with the 100-candidate search selected by source validation balanced accuracy.
 
-For adaptation, the source-trained model was fine-tuned using a small labeled subset of complete target-domain episode groups before testing on separate target recordings. The nominal target adaptation ratios considered in this work were 1\%, 5\%, 10\%, and 20\% of the available target-domain adaptation pool (Table~\ref{tab:evaluation_protocols}); the 1\% budget selects two of 180 groups (1.11\%). Fine-tuning used 20 epochs at 0.2 times the source learning rate, with source normalization fixed.
+For adaptation, the source-trained model was fine-tuned using a small labeled subset of complete target-domain episode groups before testing on separate target recordings. The nominal target adaptation ratios considered in this work were 1\%, 5\%, 10\%, and 20\% of the available target-domain adaptation pool (Table~\ref{tab:evaluation_protocols}); the 1\% budget selects two of 180 groups (1.11\%). Fine-tuning settings (learning rate, weight decay, batch size, epoch count, and frozen layers) were selected from 100 candidates using two or three recording-grouped validation folds within the same labeled target budget. The selected setting was refitted on all budgeted episodes, with source normalization fixed.
 The domain-adaptation strategy was implemented as supervised fine-tuning rather than unsupervised feature alignment.
 
 
@@ -551,11 +551,11 @@ Task & Acc. & BA & Prec. & Recall & F1 \\\hline
 \hline\multicolumn{6}{c}{\textit{PCC stream}} \\\hline
 \texttt{fdia2} & \shortstack{80.78\\($\pm$2.95)} & \shortstack{80.29\\($\pm$3.03)} & \shortstack{81.04\\($\pm$3.14)} & \shortstack{80.29\\($\pm$3.03)} & \shortstack{80.42\\($\pm$2.96)} \\
 \texttt{severity4} & \shortstack{61.00\\($\pm$1.32)} & \shortstack{55.62\\($\pm$2.94)} & \shortstack{52.93\\($\pm$2.36)} & \shortstack{55.62\\($\pm$2.94)} & \shortstack{52.96\\($\pm$2.15)} \\
-\texttt{fdia3} & \shortstack{74.32\\($\pm$4.16)} & \shortstack{77.84\\($\pm$4.63)} & \shortstack{76.16\\($\pm$4.56)} & \shortstack{77.84\\($\pm$4.63)} & \shortstack{75.52\\($\pm$4.14)} \\
+\texttt{fdia3} & \shortstack{78.49\\($\pm$3.58)} & \shortstack{77.00\\($\pm$4.97)} & \shortstack{78.01\\($\pm$4.41)} & \shortstack{77.00\\($\pm$4.97)} & \shortstack{77.38\\($\pm$4.58)} \\
 \hline\multicolumn{6}{c}{\textit{MOTOR stream}} \\\hline
 \texttt{fdia2} & \shortstack{87.41\\($\pm$11.13)} & \shortstack{88.26\\($\pm$9.99)} & \shortstack{89.90\\($\pm$7.84)} & \shortstack{88.26\\($\pm$9.99)} & \shortstack{87.23\\($\pm$11.39)} \\
 \texttt{severity4} & \shortstack{87.64\\($\pm$8.87)} & \shortstack{90.81\\($\pm$4.29)} & \shortstack{86.09\\($\pm$9.44)} & \shortstack{90.81\\($\pm$4.29)} & \shortstack{86.06\\($\pm$8.95)} \\
-\texttt{fdia3} & \shortstack{85.64\\($\pm$9.60)} & \shortstack{89.55\\($\pm$4.47)} & \shortstack{87.95\\($\pm$8.29)} & \shortstack{89.55\\($\pm$4.47)} & \shortstack{86.70\\($\pm$8.18)} \\
+\texttt{fdia3} & \shortstack{87.58\\($\pm$7.90)} & \shortstack{91.49\\($\pm$4.43)} & \shortstack{88.65\\($\pm$5.43)} & \shortstack{91.49\\($\pm$4.43)} & \shortstack{88.49\\($\pm$6.71)} \\
 \hline\end{tabular}
 \par\smallskip\begin{minipage}{\columnwidth}\scriptsize Cells show mean above ($\pm$ sample SD), over three holdouts; this is not a range or confidence interval. BA: balanced accuracy. Precision, recall, and F1 are macro-averaged.\end{minipage}
 \end{table}
@@ -594,24 +594,24 @@ Task & Acc. & BA & Prec. & Recall & F1 \\\hline
 \put(224.0000,145.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont A}}
 \put(198.0000,266.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont (b) PCC: fdia2}}
 \put(146,153){\framebox(104.0,104.0){}}
-\put(23.0000,92.3333){\color[rgb]{0.108651,0.416563,0.689043}\rule{34.6667bp}{34.6667bp}}
-\put(40.3333,109.6667){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 77.5\%}}
-\put(57.6667,92.3333){\color[rgb]{0.959400,0.978408,0.997047}\rule{34.6667bp}{34.6667bp}}
-\put(75.0000,109.6667){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 1.3\%}}
-\put(92.3333,92.3333){\color[rgb]{0.805260,0.878016,0.946851}\rule{34.6667bp}{34.6667bp}}
-\put(109.6667,109.6667){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 21.2\%}}
-\put(23.0000,57.6667){\color[rgb]{0.953249,0.974471,0.995079}\rule{34.6667bp}{34.6667bp}}
-\put(40.3333,75.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 2.3\%}}
-\put(57.6667,57.6667){\color[rgb]{0.031373,0.208535,0.449750}\rule{34.6667bp}{34.6667bp}}
-\put(75.0000,75.0000){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 97.7\%}}
+\put(23.0000,92.3333){\color[rgb]{0.093272,0.396878,0.673664}\rule{34.6667bp}{34.6667bp}}
+\put(40.3333,109.6667){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 79.4\%}}
+\put(57.6667,92.3333){\color[rgb]{0.965552,0.982345,0.999016}\rule{34.6667bp}{34.6667bp}}
+\put(75.0000,109.6667){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 0.4\%}}
+\put(92.3333,92.3333){\color[rgb]{0.814118,0.883922,0.949804}\rule{34.6667bp}{34.6667bp}}
+\put(109.6667,109.6667){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 20.2\%}}
+\put(23.0000,57.6667){\color[rgb]{0.959400,0.978408,0.997047}\rule{34.6667bp}{34.6667bp}}
+\put(40.3333,75.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 1.5\%}}
+\put(57.6667,57.6667){\color[rgb]{0.031373,0.200415,0.437693}\rule{34.6667bp}{34.6667bp}}
+\put(75.0000,75.0000){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 98.5\%}}
 \put(92.3333,57.6667){\color[rgb]{0.968627,0.984314,1.000000}\rule{34.6667bp}{34.6667bp}}
 \put(109.6667,75.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 0.0\%}}
-\put(23.0000,23.0000){\color[rgb]{0.919416,0.952818,0.984252}\rule{34.6667bp}{34.6667bp}}
-\put(40.3333,40.3333){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 6.3\%}}
+\put(23.0000,23.0000){\color[rgb]{0.944022,0.968566,0.992126}\rule{34.6667bp}{34.6667bp}}
+\put(40.3333,40.3333){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 3.3\%}}
 \put(57.6667,23.0000){\color[rgb]{0.968627,0.984314,1.000000}\rule{34.6667bp}{34.6667bp}}
 \put(75.0000,40.3333){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 0.0\%}}
-\put(92.3333,23.0000){\color[rgb]{0.031373,0.253195,0.516063}\rule{34.6667bp}{34.6667bp}}
-\put(109.6667,40.3333){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 93.7\%}}
+\put(92.3333,23.0000){\color[rgb]{0.031373,0.220715,0.467835}\rule{34.6667bp}{34.6667bp}}
+\put(109.6667,40.3333){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 96.7\%}}
 \put(19.0000,109.6667){\makebox(0,0)[r]{\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont N}}
 \put(40.3333,15.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont N}}
 \put(19.0000,75.0000){\makebox(0,0)[r]{\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont AC}}
@@ -620,24 +620,24 @@ Task & Acc. & BA & Prec. & Recall & F1 \\\hline
 \put(109.6667,15.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont PM}}
 \put(75.0000,136.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont (c) Motor: fdia3}}
 \put(23,23){\framebox(104.0,104.0){}}
-\put(146.0000,92.3333){\color[rgb]{0.211626,0.525352,0.752157}\rule{34.6667bp}{34.6667bp}}
-\put(163.3333,109.6667){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 67.0\%}}
-\put(180.6667,92.3333){\color[rgb]{0.953249,0.974471,0.995079}\rule{34.6667bp}{34.6667bp}}
-\put(198.0000,109.6667){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 2.0\%}}
-\put(215.3333,92.3333){\color[rgb]{0.701423,0.826928,0.910988}\rule{34.6667bp}{34.6667bp}}
-\put(232.6667,109.6667){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 31.0\%}}
-\put(146.0000,57.6667){\color[rgb]{0.900961,0.941007,0.978347}\rule{34.6667bp}{34.6667bp}}
-\put(163.3333,75.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 8.7\%}}
-\put(180.6667,57.6667){\color[rgb]{0.031373,0.289735,0.570319}\rule{34.6667bp}{34.6667bp}}
-\put(198.0000,75.0000){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 90.1\%}}
-\put(215.3333,57.6667){\color[rgb]{0.962476,0.980377,0.998032}\rule{34.6667bp}{34.6667bp}}
-\put(232.6667,75.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 1.2\%}}
-\put(146.0000,23.0000){\color[rgb]{0.796401,0.872111,0.943899}\rule{34.6667bp}{34.6667bp}}
-\put(163.3333,40.3333){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 22.6\%}}
-\put(180.6667,23.0000){\color[rgb]{0.962476,0.980377,0.998032}\rule{34.6667bp}{34.6667bp}}
-\put(198.0000,40.3333){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 0.9\%}}
-\put(215.3333,23.0000){\color[rgb]{0.117878,0.428374,0.698270}\rule{34.6667bp}{34.6667bp}}
-\put(232.6667,40.3333){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 76.5\%}}
+\put(146.0000,92.3333){\color[rgb]{0.074817,0.373256,0.655210}\rule{34.6667bp}{34.6667bp}}
+\put(163.3333,109.6667){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 81.7\%}}
+\put(180.6667,92.3333){\color[rgb]{0.956324,0.976440,0.996063}\rule{34.6667bp}{34.6667bp}}
+\put(198.0000,109.6667){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 1.7\%}}
+\put(215.3333,92.3333){\color[rgb]{0.840692,0.901638,0.958662}\rule{34.6667bp}{34.6667bp}}
+\put(232.6667,109.6667){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 16.6\%}}
+\put(146.0000,57.6667){\color[rgb]{0.894810,0.937070,0.976378}\rule{34.6667bp}{34.6667bp}}
+\put(163.3333,75.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 9.7\%}}
+\put(180.6667,57.6667){\color[rgb]{0.031373,0.314095,0.606490}\rule{34.6667bp}{34.6667bp}}
+\put(198.0000,75.0000){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 87.8\%}}
+\put(215.3333,57.6667){\color[rgb]{0.950173,0.972503,0.994095}\rule{34.6667bp}{34.6667bp}}
+\put(232.6667,75.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 2.6\%}}
+\put(146.0000,23.0000){\color[rgb]{0.622684,0.793464,0.883429}\rule{34.6667bp}{34.6667bp}}
+\put(163.3333,40.3333){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 37.3\%}}
+\put(180.6667,23.0000){\color[rgb]{0.959400,0.978408,0.997047}\rule{34.6667bp}{34.6667bp}}
+\put(198.0000,40.3333){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont 1.2\%}}
+\put(215.3333,23.0000){\color[rgb]{0.270804,0.580730,0.781146}\rule{34.6667bp}{34.6667bp}}
+\put(232.6667,40.3333){\makebox(0,0){\color[rgb]{1,1,1}\fontsize{9.5bp}{10.5bp}\selectfont 61.5\%}}
 \put(142.0000,109.6667){\makebox(0,0)[r]{\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont N}}
 \put(163.3333,15.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont N}}
 \put(142.0000,75.0000){\makebox(0,0)[r]{\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont AC}}
@@ -855,7 +855,7 @@ Table~\ref{tab:domain_adaptation_anomaly2} shows that source-only \texttt{fdia2}
 \label{sec:adaptation_results}
 
 Table~\ref{tab:domain_adaptation_anomaly2} reports \texttt{fdia2} few-shot adaptation using nominal budgets of 1\%, 5\%, 10\%, and 20\% labeled target episode groups. At the 20\% budget, adaptation improved performance relative to the source-only setting in all cases, although the magnitude of the gain was strongly direction dependent.
-With only the nominal 1\% budget, PMSM-to-ACIM balanced accuracy rises from 36.08\% to 64.35\% for motor sensing and from 56.00\% to 77.43\% for PCC sensing, gains of 28.27 and 21.43 percentage points.
+With only the nominal 1\% budget, PMSM-to-ACIM balanced accuracy rises from 36.08\% to 60.43\% for motor sensing and from 56.00\% to 77.62\% for PCC sensing, gains of 24.35 and 21.62 percentage points.
 
 Overall, the adaptation results show that few-shot target-domain fine-tuning can improve transfer performance, but the gains are strongly direction dependent and are much larger in the PMSM $\rightarrow$ ACIM direction. This asymmetry indicates that cross-motor FDIA adaptation cannot be treated as a symmetric transfer problem; in practice, the pretraining motor domain materially affects PCC deployment performance.
 
@@ -872,11 +872,11 @@ Overall, the adaptation results show that few-shot target-domain fine-tuning can
 \hline
 Direction & Source only & 1\% & 5\% & 10\% & 20\% \\\hline
 \hline\multicolumn{6}{c}{\textit{MOTOR stream}} \\\hline
-ACIM $\to$ PMSM & \mbox{50.60\,$\pm$\,0.73} & \mbox{50.43\,$\pm$\,1.74} & \mbox{53.83\,$\pm$\,1.14} & \mbox{57.51\,$\pm$\,7.24} & \mbox{\textbf{75.99}\,$\pm$\,1.73} \\
-PMSM $\to$ ACIM & \mbox{36.08\,$\pm$\,4.11} & \mbox{64.35\,$\pm$\,9.23} & \mbox{73.93\,$\pm$\,8.78} & \mbox{88.04\,$\pm$\,5.36} & \mbox{\textbf{92.63}\,$\pm$\,3.72} \\
+ACIM $\to$ PMSM & \mbox{50.60\,$\pm$\,0.73} & \mbox{50.18\,$\pm$\,0.35} & \mbox{63.37\,$\pm$\,11.60} & \mbox{71.13\,$\pm$\,2.95} & \mbox{\textbf{83.62}\,$\pm$\,10.91} \\
+PMSM $\to$ ACIM & \mbox{36.08\,$\pm$\,4.11} & \mbox{60.43\,$\pm$\,14.15} & \mbox{83.79\,$\pm$\,3.82} & \mbox{93.88\,$\pm$\,1.45} & \mbox{\textbf{95.80}\,$\pm$\,3.04} \\
 \hline\multicolumn{6}{c}{\textit{PCC stream}} \\\hline
-ACIM $\to$ PMSM & \mbox{51.58\,$\pm$\,1.52} & \mbox{54.01\,$\pm$\,0.12} & \mbox{54.62\,$\pm$\,1.76} & \mbox{54.04\,$\pm$\,1.35} & \mbox{\textbf{56.30}\,$\pm$\,3.23} \\
-PMSM $\to$ ACIM & \mbox{56.00\,$\pm$\,5.69} & \mbox{77.43\,$\pm$\,10.43} & \mbox{84.22\,$\pm$\,4.62} & \mbox{86.72\,$\pm$\,4.37} & \mbox{\textbf{91.38}\,$\pm$\,2.06} \\
+ACIM $\to$ PMSM & \mbox{51.58\,$\pm$\,1.52} & \mbox{52.16\,$\pm$\,2.73} & \mbox{53.72\,$\pm$\,0.51} & \mbox{54.40\,$\pm$\,0.80} & \mbox{\textbf{56.73}\,$\pm$\,1.96} \\
+PMSM $\to$ ACIM & \mbox{56.00\,$\pm$\,5.69} & \mbox{77.62\,$\pm$\,9.40} & \mbox{84.65\,$\pm$\,3.13} & \mbox{88.61\,$\pm$\,3.43} & \mbox{\textbf{91.50}\,$\pm$\,1.07} \\
 \hline\end{tabular}
 \par\smallskip\begin{minipage}{\textwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Bold: highest observed mean within each direction and stream; no test-based configuration selection. Budgets refer to the target episode-group pool.\end{minipage}
 \end{table*}
@@ -884,7 +884,7 @@ PMSM $\to$ ACIM & \mbox{56.00\,$\pm$\,5.69} & \mbox{77.43\,$\pm$\,10.43} & \mbox
 \subsection{Error Analysis: Confusion Matrices and FP/FN Behavior}
 \label{sec:error_analysis}
 
-Fig.~\ref{fig:main_confusion_matrices} compares the in-domain confusion matrices for \texttt{fdia2} and \texttt{fdia3}. For \texttt{fdia2}, motor-side sensing yields a strongly diagonal confusion matrix for attack windows, with pooled false-positive (FP) and false-negative (FN) rates of 20.9\% and 2.3\%, respectively. PCC sensing yields 14.7\% false positives and 24.6\% false negatives, showing fewer false alarms but more missed attacks. The \texttt{fdia3} matrices show that false alarms and missed attacks are more frequent than confusion between the attacked motor types. Mean normal false-alarm rates are 22.85\% for motor sensing and 33.12\% for PCC sensing. For \texttt{severity4} in Fig.~\ref{fig:severity_detection_decisions}(a), (b), PCC errors include both normal/attack confusion and confusion among the nonzero bias classes, indicating that PCC measurements retain coarse attack information but blur finer severity distinctions.
+Fig.~\ref{fig:main_confusion_matrices} compares the in-domain confusion matrices for \texttt{fdia2} and \texttt{fdia3}. For \texttt{fdia2}, motor-side sensing yields a strongly diagonal confusion matrix for attack windows, with pooled false-positive (FP) and false-negative (FN) rates of 20.9\% and 2.3\%, respectively. PCC sensing yields 14.7\% false positives and 24.6\% false negatives, showing fewer false alarms but more missed attacks. The \texttt{fdia3} matrices show that false alarms and missed attacks are more frequent than confusion between the attacked motor types. Mean normal false-alarm rates are 20.76\% for motor sensing and 18.24\% for PCC sensing. For \texttt{severity4} in Fig.~\ref{fig:severity_detection_decisions}(a), (b), PCC errors include both normal/attack confusion and confusion among the nonzero bias classes, indicating that PCC measurements retain coarse attack information but blur finer severity distinctions.
 
 Fig.~\ref{fig:case1_30_motor_pcc_detection_examples} complements the aggregate confusion-matrix results by showing a representative held-out ACIM detection sequence on a continuous experimental signal. The motor-side detector follows most scheduled normal/FDIA intervals, while the PCC-side detector exhibits missed attacks and false alarms, especially near the first low-bias attack. Root-mean-square (RMS) traces use 500-sample frames at stride 25, and predictions are placed at window ends. Green curves show attack probability, red curves show predicted labels, and dashed gray curves show true labels; the dotted threshold is 0.5.
 
@@ -1029,12 +1029,12 @@ Median & 66.38 & 1.42 & 67.81 & 14.75 \\
 \subsection{Feature Pruning for Low-Latency Anomaly Detection}
 \label{sec:feature_pruning}
 
-Feature pruning was evaluated for the \texttt{fdia2} task to reduce online latency. Features were ranked by permutation importance, defined as the validation balanced-accuracy drop caused by permuting each feature trajectory across windows, averaged over three permutations. Test labels were not used for ranking. Reduced subsets were then formed using global top-\(75\%\), top-\(50\%\), and top-\(25\%\) rankings, as well as per-channel top-15 and top-10 selections. Because the benchmark uses selective LF/HF feature computation, only retained features and their required intermediate quantities are calculated; therefore, the measured extraction latency reflects the computational benefit of pruning. Each reduced subset was retrained using the full model's selected architecture and training protocol.
+Feature pruning was evaluated for the \texttt{fdia2} task to reduce online latency. Features were ranked by permutation importance, defined as the validation balanced-accuracy drop caused by permuting each feature trajectory across windows, averaged over three permutations. Test labels were not used for ranking. Reduced subsets were then formed using global top-\(75\%\), top-\(50\%\), and top-\(25\%\) rankings, as well as per-channel top-15 and top-10 selections. Because the benchmark uses selective LF/HF feature computation, only retained features and their required intermediate quantities are calculated; therefore, the measured extraction latency reflects the computational benefit of pruning. Each reduced subset was tuned independently over 100 configurations using validation balanced accuracy.
 
 
-Table~\ref{tab:feature_pruning_anomaly2_runtime} shows that pruning can reduce latency while preserving, and in some cases improving, detection performance. For the PCC stream, a compact representation was obtained with the top-\(25\%\) subset, which retained 18 of 74 features. This subset retained the full model's mean balanced accuracy of 80.29\% and reduced end-to-end CPU+GPU latency from 23.03~ms to 12.44~ms, corresponding to an 85.18\% speedup.
+Table~\ref{tab:feature_pruning_anomaly2_runtime} shows that pruning can reduce latency while preserving, and in some cases improving, detection performance. For the PCC stream, a compact representation was obtained with the top-\(25\%\) subset, which retained 18 of 74 features. This subset achieved 81.53\% mean balanced accuracy, compared with 80.29\% for the full model. The unchanged feature subset reduced measured extraction time from 22.30~ms to 11.81~ms; total latency for the retuned model remains to be benchmarked.
 
-All evaluated subsets reduced runtime, but the reduction was not proportional to feature count. This indicates that pruning effectiveness depends not only on feature count, but also on which LF, HF, and TD calculations remain necessary. The feature-importance rankings in Fig.~\ref{fig:top10_feature_importance} further show that the two sensing streams rely on different features: motor-side detection is dominated by TD and selected LF features, whereas PCC-side detection places greater emphasis on harmonic and waveform-shape features. Motor channels 1--3/4--6 are ACIM/PMSM currents; PCC channels 1/2 are voltage/current.
+All evaluated subsets reduced feature-extraction time, but the reduction was not proportional to feature count. This indicates that pruning effectiveness depends not only on feature count, but also on which LF, HF, and TD calculations remain necessary. The feature-importance rankings in Fig.~\ref{fig:top10_feature_importance} further show that the two sensing streams rely on different features: motor-side detection is dominated by TD and selected LF features, whereas PCC-side detection places greater emphasis on harmonic and waveform-shape features. Motor channels 1--3/4--6 are ACIM/PMSM currents; PCC channels 1/2 are voltage/current.
 
 
 
@@ -1058,26 +1058,26 @@ All evaluated subsets reduced runtime, but the reduction was not proportional to
 Subset & No. & \shortstack{BA\\(\%)} & \shortstack{F1\\(\%)} & \shortstack{Extract.\\(ms)} & \shortstack{Total\\(ms)} & \shortstack{Speedup\\(\%)} \\\hline
 \hline\multicolumn{7}{c}{\textit{PCC stream}} \\\hline
 Full & 74 & \mbox{80.29\,$\pm$\,3.03} & \mbox{80.42\,$\pm$\,2.96} & 22.30 & 23.03 & 0.00 \\
-75\% & 56 & \mbox{78.28\,$\pm$\,3.07} & \mbox{78.41\,$\pm$\,3.37} & 19.65 & 20.33 & 13.26 \\
-50\% & 37 & \mbox{78.87\,$\pm$\,2.79} & \mbox{79.10\,$\pm$\,2.97} & 16.63 & 17.31 & 33.07 \\
-25\% & 18 & \mbox{80.29\,$\pm$\,2.14} & \mbox{80.58\,$\pm$\,2.29} & 11.81 & \textbf{12.44} & 85.18 \\
-15/ch. & 30 & \mbox{77.59\,$\pm$\,4.75} & \mbox{77.74\,$\pm$\,4.94} & 15.64 & 16.25 & 41.76 \\
-10/ch. & 20 & \mbox{\textbf{80.47}\,$\pm$\,2.79} & \mbox{\textbf{80.69}\,$\pm$\,2.80} & 12.07 & 12.68 & 81.60 \\
+75\% & 56 & \mbox{79.92\,$\pm$\,1.73} & \mbox{80.19\,$\pm$\,1.65} & 19.65 & -- & -- \\
+50\% & 37 & \mbox{79.78\,$\pm$\,1.37} & \mbox{80.13\,$\pm$\,1.47} & 16.63 & -- & -- \\
+25\% & 18 & \mbox{\textbf{81.53}\,$\pm$\,2.42} & \mbox{81.77\,$\pm$\,2.28} & 11.81 & -- & -- \\
+15/ch. & 30 & \mbox{79.83\,$\pm$\,1.24} & \mbox{80.22\,$\pm$\,1.44} & 15.64 & -- & -- \\
+10/ch. & 20 & \mbox{81.52\,$\pm$\,2.10} & \mbox{\textbf{81.85}\,$\pm$\,2.20} & 12.07 & -- & -- \\
 \hline\multicolumn{7}{c}{\textit{MOTOR stream}} \\\hline
 Full & 222 & \mbox{88.26\,$\pm$\,9.99} & \mbox{87.23\,$\pm$\,11.39} & 66.38 & 67.81 & 0.00 \\
-75\% & 166 & \mbox{87.95\,$\pm$\,11.38} & \mbox{87.19\,$\pm$\,12.42} & 56.28 & 57.70 & 17.52 \\
-50\% & 111 & \mbox{89.28\,$\pm$\,11.33} & \mbox{88.20\,$\pm$\,12.87} & 45.50 & 46.89 & 44.62 \\
-25\% & 56 & \mbox{86.83\,$\pm$\,10.93} & \mbox{85.44\,$\pm$\,12.39} & 26.57 & \textbf{27.87} & 143.33 \\
-15/ch. & 90 & \mbox{\textbf{92.10}\,$\pm$\,9.71} & \mbox{\textbf{91.44}\,$\pm$\,10.88} & 37.68 & 38.96 & 74.04 \\
-10/ch. & 60 & \mbox{88.18\,$\pm$\,9.28} & \mbox{87.20\,$\pm$\,10.62} & 28.48 & 29.80 & 127.56 \\
+75\% & 166 & \mbox{91.47\,$\pm$\,6.53} & \mbox{90.71\,$\pm$\,7.23} & 56.28 & -- & -- \\
+50\% & 111 & \mbox{88.66\,$\pm$\,10.87} & \mbox{87.51\,$\pm$\,12.34} & 45.50 & -- & -- \\
+25\% & 56 & \mbox{93.31\,$\pm$\,6.78} & \mbox{92.80\,$\pm$\,7.57} & 26.57 & -- & -- \\
+15/ch. & 90 & \mbox{94.80\,$\pm$\,4.71} & \mbox{94.45\,$\pm$\,5.24} & 37.68 & -- & -- \\
+10/ch. & 60 & \mbox{\textbf{95.25}\,$\pm$\,4.38} & \mbox{\textbf{94.92}\,$\pm$\,4.87} & 28.48 & -- & -- \\
 \hline\end{tabular}
-\par\smallskip\begin{minipage}{\columnwidth}\scriptsize Performance: mean $\pm$ sample SD. Timing: seed-1234 GPU-assisted median; 95th percentiles are supplied in the results. Bold: highest BA/F1 or lowest total latency within a stream. Only selected statistics and their required intermediate calculations are evaluated. Percentage speedup is $100(T_{\mathrm{full}}/T_{\mathrm{subset}}-1)$, using median total processing times.\end{minipage}
+\par\smallskip\begin{minipage}{\columnwidth}\scriptsize Performance: mean $\pm$ sample SD over three holdouts. Extraction times retain the measured seed-1234 medians for the unchanged feature subsets. Dashes mark pending total-latency and speedup measurements for retuned reduced models. Bold: highest mean BA/F1 within a stream. Only selected statistics and their required intermediate calculations are evaluated. Percentage speedup is $100(T_{\mathrm{full}}/T_{\mathrm{subset}}-1)$.\end{minipage}
 \end{table}
 
 \subsection{LF/HF/TD Ablation for Binary Anomaly Detection}
 \label{sec:lfhf_ablation}
 
-A complementary LF/HF/TD ablation was performed on the \texttt{fdia2} task to identify which feature groups are most useful for binary anomaly detection in the PCC and motor streams. All seven combinations were retrained using the selected full-feature architecture within each stream and split. LF+Time nearly matches the full PCC model, while time-only and HF+Time outperform the full motor model (Table~\ref{tab:lfhf_ablation_anomaly2}). Overall, the ablation confirms that PCC detection relies mainly on LF+Time information, motor-side detection is driven primarily by TD features, and HF features alone are less informative but complement TD features for motor sensing. This trend is consistent with the pruning results and supports reduced-feature inference in the tested pipeline. These ablations assess feature contributions and were not used to select a replacement primary model.
+A complementary LF/HF/TD ablation was performed on the \texttt{fdia2} task to identify which feature groups are most useful for binary anomaly detection in the PCC and motor streams. Each of the seven combinations used a separate 100-configuration search within each stream and split. LF+Time performs similarly to the full PCC model, while time-only and HF+Time outperform the full motor model (Table~\ref{tab:lfhf_ablation_anomaly2}). Overall, the ablation confirms that PCC detection relies mainly on LF+Time information, motor-side detection is driven primarily by TD features, and HF features alone remain less informative. This trend is consistent with the pruning results and supports reduced-feature inference in the tested pipeline. These ablations assess feature contributions and were not used to select a replacement primary model.
 
 \begin{table}[t]
 \centering
@@ -1090,21 +1090,21 @@ A complementary LF/HF/TD ablation was performed on the \texttt{fdia2} task to id
 \hline
 Features & No. & Accuracy & BA & Macro F1 \\\hline
 \hline\multicolumn{5}{c}{\textit{PCC stream}} \\\hline
-Full & 74 & \mbox{\textbf{80.78}\,$\pm$\,2.95} & \mbox{\textbf{80.29}\,$\pm$\,3.03} & \mbox{\textbf{80.42}\,$\pm$\,2.96} \\
-LF only & 36 & \mbox{74.03\,$\pm$\,3.84} & \mbox{73.56\,$\pm$\,3.13} & \mbox{73.59\,$\pm$\,3.33} \\
-HF only & 22 & \mbox{64.50\,$\pm$\,4.62} & \mbox{64.49\,$\pm$\,4.56} & \mbox{64.21\,$\pm$\,4.71} \\
-Time only & 16 & \mbox{72.18\,$\pm$\,1.73} & \mbox{70.66\,$\pm$\,1.77} & \mbox{70.65\,$\pm$\,1.76} \\
-LF + HF & 58 & \mbox{68.66\,$\pm$\,4.60} & \mbox{68.15\,$\pm$\,4.26} & \mbox{68.18\,$\pm$\,4.39} \\
-LF + Time & 52 & \mbox{80.49\,$\pm$\,1.73} & \mbox{80.03\,$\pm$\,1.79} & \mbox{80.16\,$\pm$\,1.73} \\
-HF + Time & 38 & \mbox{69.49\,$\pm$\,3.66} & \mbox{67.85\,$\pm$\,3.11} & \mbox{67.72\,$\pm$\,3.06} \\
+Full & 74 & \mbox{80.78\,$\pm$\,2.95} & \mbox{80.29\,$\pm$\,3.03} & \mbox{80.42\,$\pm$\,2.96} \\
+LF only & 36 & \mbox{76.55\,$\pm$\,4.24} & \mbox{75.32\,$\pm$\,3.55} & \mbox{75.61\,$\pm$\,3.79} \\
+HF only & 22 & \mbox{68.16\,$\pm$\,2.25} & \mbox{67.24\,$\pm$\,2.15} & \mbox{67.28\,$\pm$\,2.23} \\
+Time only & 16 & \mbox{70.93\,$\pm$\,1.42} & \mbox{69.40\,$\pm$\,1.44} & \mbox{69.14\,$\pm$\,1.78} \\
+LF + HF & 58 & \mbox{72.65\,$\pm$\,1.30} & \mbox{71.38\,$\pm$\,1.24} & \mbox{71.45\,$\pm$\,1.37} \\
+LF + Time & 52 & \mbox{\textbf{81.22}\,$\pm$\,1.84} & \mbox{\textbf{80.57}\,$\pm$\,1.86} & \mbox{\textbf{80.76}\,$\pm$\,1.78} \\
+HF + Time & 38 & \mbox{71.46\,$\pm$\,2.23} & \mbox{70.23\,$\pm$\,1.64} & \mbox{70.15\,$\pm$\,1.64} \\
 \hline\multicolumn{5}{c}{\textit{MOTOR stream}} \\\hline
 Full & 222 & \mbox{87.41\,$\pm$\,11.13} & \mbox{88.26\,$\pm$\,9.99} & \mbox{87.23\,$\pm$\,11.39} \\
-LF only & 108 & \mbox{81.61\,$\pm$\,3.08} & \mbox{80.54\,$\pm$\,2.55} & \mbox{80.94\,$\pm$\,2.77} \\
-HF only & 66 & \mbox{63.32\,$\pm$\,4.96} & \mbox{63.76\,$\pm$\,4.28} & \mbox{63.14\,$\pm$\,4.81} \\
-Time only & 48 & \mbox{92.61\,$\pm$\,5.51} & \mbox{92.89\,$\pm$\,4.96} & \mbox{92.58\,$\pm$\,5.50} \\
-LF + HF & 174 & \mbox{80.33\,$\pm$\,7.88} & \mbox{79.91\,$\pm$\,7.06} & \mbox{80.05\,$\pm$\,7.60} \\
-LF + Time & 156 & \mbox{90.70\,$\pm$\,8.32} & \mbox{91.17\,$\pm$\,7.45} & \mbox{90.65\,$\pm$\,8.35} \\
-HF + Time & 114 & \mbox{\textbf{93.87}\,$\pm$\,4.56} & \mbox{\textbf{94.11}\,$\pm$\,4.04} & \mbox{\textbf{93.85}\,$\pm$\,4.54} \\
+LF only & 108 & \mbox{82.25\,$\pm$\,5.68} & \mbox{81.38\,$\pm$\,5.40} & \mbox{81.76\,$\pm$\,5.65} \\
+HF only & 66 & \mbox{70.37\,$\pm$\,2.89} & \mbox{69.80\,$\pm$\,2.61} & \mbox{69.88\,$\pm$\,2.68} \\
+Time only & 48 & \mbox{\textbf{93.56}\,$\pm$\,4.69} & \mbox{\textbf{93.67}\,$\pm$\,4.20} & \mbox{\textbf{93.51}\,$\pm$\,4.68} \\
+LF + HF & 174 & \mbox{80.27\,$\pm$\,4.53} & \mbox{79.16\,$\pm$\,3.99} & \mbox{79.45\,$\pm$\,4.39} \\
+LF + Time & 156 & \mbox{89.22\,$\pm$\,7.82} & \mbox{89.99\,$\pm$\,7.14} & \mbox{89.18\,$\pm$\,7.84} \\
+HF + Time & 114 & \mbox{93.24\,$\pm$\,5.91} & \mbox{93.65\,$\pm$\,5.26} & \mbox{93.23\,$\pm$\,5.90} \\
 \hline\end{tabular}
 \par\smallskip\begin{minipage}{\columnwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Bold: highest mean within each stream; these test comparisons do not select a replacement primary model.\end{minipage}
 \end{table}
@@ -1141,7 +1141,7 @@ Finally, PCC severity classification and false alarms remain limitations. Some s
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper experimentally evaluated PCC-based detection of low-severity current-feedback FDIAs in a heterogeneous ACIM/PMSM inverter-fed drive platform. Motor-terminal measurements provided the strongest separability, but PCC measurements supported useful nonintrusive detection despite aggregation, harmonics, and grid-side interactions. In the mixed-domain setting with separate recordings and episodes, the proposed LF/HF-InceptionTime method achieved useful \texttt{fdia2} detection from both sensing locations, while PCC \texttt{severity4} estimates were less reliable and should be interpreted as coarse diagnostics. Cross-motor experiments showed substantial ACIM/PMSM domain shift, making source-only transfer unreliable. Few-shot target-domain fine-tuning improved transfer performance, with much larger gains for PMSM $\rightarrow$ ACIM adaptation than for ACIM $\rightarrow$ PMSM adaptation. A nominal 1\% target-episode budget improved PMSM-to-ACIM PCC balanced accuracy by 21.43 percentage points. Runtime and pruning results further indicate that the PCC pipeline is compatible with the required online processing rate. Overall, the results indicate that PCC-based FDIA monitoring is promising on the tested ACIM/PMSM platform under additive current-feedback attacks.
+This paper experimentally evaluated PCC-based detection of low-severity current-feedback FDIAs in a heterogeneous ACIM/PMSM inverter-fed drive platform. Motor-terminal measurements provided the strongest separability, but PCC measurements supported useful nonintrusive detection despite aggregation, harmonics, and grid-side interactions. In the mixed-domain setting with separate recordings and episodes, the proposed LF/HF-InceptionTime method achieved useful \texttt{fdia2} detection from both sensing locations, while PCC \texttt{severity4} estimates were less reliable and should be interpreted as coarse diagnostics. Cross-motor experiments showed substantial ACIM/PMSM domain shift, making source-only transfer unreliable. Few-shot target-domain fine-tuning improved transfer performance, with much larger gains for PMSM $\rightarrow$ ACIM adaptation than for ACIM $\rightarrow$ PMSM adaptation. A nominal 1\% target-episode budget improved PMSM-to-ACIM PCC balanced accuracy by 21.62 percentage points. Runtime and pruning results further indicate that the PCC pipeline is compatible with the required online processing rate. Overall, the results indicate that PCC-based FDIA monitoring is promising on the tested ACIM/PMSM platform under additive current-feedback attacks.
 
 \bibliographystyle{ieeetr}
 \bibliography{ref_revised}
@@ -1381,11 +1381,11 @@ THD: total harmonic distortion; MAV: mean absolute value. Subscripts of $E$ give
 % \end{figure*}
 %
 % \section{Auxiliary Injected-Bias Regression}
-% For attack-only regression, the target is $100\|\boldsymbol{\alpha}\|_\infty$, in percentage points of nominal current-feedback bias. A scalar output replaces the classification head; training uses Smooth-L1 loss with transition parameter 0.5 and validation mean absolute error (MAE) for checkpoint selection. The severity-selected architecture is retained within each stream and repeat. Motor-side MAE is $0.0196\pm0.0041$ percentage points, with mean $R^2=0.961$; PCC MAE is $0.0981\pm0.0049$ percentage points, with mean $R^2=0.267$. Fig.~\ref{fig:regression_diagnostics} shows prediction distributions at every tested bias level for each repeat. These are estimates of injected amplitude on attacked windows, not measured mechanical impact.
+% For attack-only regression, the target is $100\|\boldsymbol{\alpha}\|_\infty$, in percentage points of nominal current-feedback bias. A scalar output replaces the classification head; training uses Smooth-L1 loss with transition parameter 0.5 and validation mean absolute error (MAE) for checkpoint selection. Each stream and repeat uses a separate 100-configuration search selected by validation MAE. Motor-side MAE is $0.0141\pm0.0015$ percentage points, with mean $R^2=0.974$; PCC MAE is $0.0962\pm0.0112$ percentage points, with mean $R^2=0.320$. Fig.~\ref{fig:regression_diagnostics} shows prediction distributions at every tested bias level for each repeat. These are estimates of injected amplitude on attacked windows, not measured mechanical impact.
 %
 % \begin{figure*}[t]
 % \centering
-% \includegraphics[width=\linewidth]{figs_revised/regression_diagnostics.pdf}
+% \includegraphics[width=\linewidth]{figs_revised/regression_diagnostics_retuned.pdf}
 % \caption{Attack-only injected-bias regression on held-out recordings. Points and whiskers show the median and 10th--90th percentiles of predictions at each true bias, separately for each holdout seed; slight horizontal offsets separate repeats. The dashed diagonal is ideal agreement. All held-out attack windows are included; repeated appearances across holdouts are not independent recordings.}
 % \label{fig:regression_diagnostics}
 % \end{figure*}
