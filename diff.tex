@@ -1,7 +1,7 @@
-% Generated visual comparison of main.tex and main_revised.tex; base repository revision a90211ffe100815417785e2e042badf760b06c4c.
+% Generated visual comparison of main.tex and main_revised.tex; base repository revision d7ee3ed47f8cafab4c03b6d046cf77259b80f3ab.
 % Compile diff.tex from this repository using pdfLaTeX and BibTeX.
 % Text uses latexdiff; complete original/revised floats preserve their respective values and artwork.
-% Source SHA256: {"main.tex": "b0b9547982490227a287f4f7301158663486f98b8e56e31edf82251abacfda3a", "main_revised.tex": "3ada12038b3ca875e1f4a8b794330153de5c748a228c1a06461938c1d341259f"}
+% Source SHA256: {"main.tex": "b0b9547982490227a287f4f7301158663486f98b8e56e31edf82251abacfda3a", "main_revised.tex": "72a00a2fd913276e2f6e05ef87f1088ad3cd44509c73ce9da3da28164545ccdc"}
 \documentclass[letterpaper,journal]{IEEEtran}
 %DIF LATEXDIFF DIFFERENCE FILE
 %DIF DEL main.tex (original)
@@ -95,7 +95,7 @@ Unmarked text is unchanged. Tables and figures are paired as complete ORIGINAL a
 %DIFDELCMD < %%%
 \DIFdel{This paper presents an experimentally validated method for detecting false-data-injection attacks (FDIA) and estimating attack severity in heterogeneous motor-drive systemsusing measurements acquired either at the motor terminals or at the point-of-common-coupling.
 The method extracts multi-scale features from variable-size windows and uses an InceptionTime model for binary attack detection and four-level severity classification.
-Experiments on a two-branch platform containing one }\DIFdelend \DIFaddbegin \DIFadd{False-data-injection attacks on current feedback can compromise the operation of inverter-fed motor drives. In heterogeneous multi-motor systems, installing monitoring sensors at each motor increases instrumentation requirements, while measurements at the shared point of common coupling (PCC) combine responses from different drives. This aggregation makes it difficult to detect small attacks, identify the affected motor, and distinguish injected-bias levels, limiting the use of centralized monitoring.
+Experiments on a two-branch platform containing one }\DIFdelend \DIFaddbegin \DIFadd{False-data-injection attacks on current feedback can compromise the operation of inverter-fed motor drives. In heterogeneous multi-motor systems, installing monitoring sensors at each motor increases instrumentation requirements, while measurements at the shared point of common coupling (PCC) combine responses from different drives. This aggregation makes it difficult to detect small attacks, identify the affected motor, and distinguish severity levels, limiting the use of centralized monitoring.
 This paper addresses these tasks using PCC voltage and current measurements, with motor-terminal currents evaluated separately as a reference. Multiscale electrical features and task-specific InceptionTime classifiers are validated on a platform containing an }\DIFaddend alternating current induction motor \DIFdelbegin \DIFdel{(ACIM) drive and one }\DIFdelend \DIFaddbegin \DIFadd{and a }\DIFaddend permanent magnet synchronous motor\DIFdelbegin \DIFdel{(PMSM) drive show that motor-side sensing yields the strongest class separability, while point-of-common-coupling (PCC) sensing remains attractive for nonintrusive deployment. In the mixed-domain setting, binary detection reaches 98.89\% accuracy with motor-side data and 89.44\% accuracy with PCC data. For four-class severity assessment, the motor-side stream achieves 98.68\% accuracy, while the PCC stream achieves 84.17\% accuracy. Among the evaluated deep-learning and classical machine-learning baselines, the proposed method achieved the best PCC-side performance for both binary detection and four-level severity assessment.
 For the PCC-side tasks, the proposed method outperformed the evaluated baselines, achieving 89.44\% accuracy for binary detection and 84.17\% accuracy for four-level severity classification , compared with the best baseline accuracies of 86.45\% and 83.42\% , respectively. In }\DIFdelend \DIFaddbegin \DIFadd{. The evaluation keeps complete recordings and their episodes separate across training, validation, and test sets and examines }\DIFaddend cross-motor \DIFdelbegin \DIFdel{experiments, few-shot }\DIFdelend \DIFaddbegin \DIFadd{adaptation and selective feature computation.
 PCC measurements achieve mean accuracies of 80.78\% for attack detection and 78.49\% for joint detection and motor localization, supporting monitoring without dedicated motor-terminal sensors. Severity classification remains more challenging, with 61.00\% accuracy. Target-domain }\DIFaddend fine-tuning \DIFdelbegin \DIFdel{improved transferperformance, especially in the PMSM-to-ACIM direction}\DIFdelend \DIFaddbegin \DIFadd{improves cross-motor transfer, while feature pruning retains 81.53\% balanced detection accuracy with 18 of 74 PCC features}\DIFaddend . These results \DIFdelbegin \DIFdel{indicate that PCC-based FDIA monitoring is promising }\DIFdelend \DIFaddbegin \DIFadd{establish the feasibility and current limitations of PCC monitoring }\DIFaddend on the tested \DIFdelbegin \DIFdel{ACIM/PMSM platform.
@@ -129,7 +129,7 @@ The main contributions of this work are as follows:
 
 \begin{itemize}
 \item \textbf{\DIFdelbegin \DIFdel{Developed}%DIFDELCMD < \MBLOCKRIGHTBRACE %%%
-\DIFdel{and validated a PCC-based FDIA monitoring framework for heterogeneous inverter-fed drives, showing that PCC sensing supports useful binary detectionand coarse four-level }\DIFdelend \DIFaddbegin \DIFadd{Nonintrusive FDIA monitoring in heterogeneous motor drives:}} \DIFadd{We develop and experimentally validate a PCC monitoring framework that combines LF, HF, and TD electrical features with task-specific InceptionTime classifiers, enabling attack detection, localization to the ACIM or PMSM, and injected-bias }\DIFaddend severity assessment without \DIFdelbegin \DIFdel{direct }\DIFdelend \DIFaddbegin \DIFadd{dedicated }\DIFaddend motor-terminal \DIFdelbegin \DIFdel{instrumentation}\DIFdelend \DIFaddbegin \DIFadd{sensors}\DIFaddend .
+\DIFdel{and validated a PCC-based FDIA monitoring framework for heterogeneous inverter-fed drives, showing that PCC sensing supports useful binary detectionand coarse four-level }\DIFdelend \DIFaddbegin \DIFadd{Nonintrusive FDIA monitoring in heterogeneous motor drives:}} \DIFadd{We develop and experimentally validate a PCC monitoring framework that combines LF, HF, and TD electrical features with task-specific InceptionTime classifiers, enabling attack detection, localization to the ACIM or PMSM, and }\DIFaddend severity assessment without \DIFdelbegin \DIFdel{direct }\DIFdelend \DIFaddbegin \DIFadd{dedicated }\DIFaddend motor-terminal \DIFdelbegin \DIFdel{instrumentation}\DIFdelend \DIFaddbegin \DIFadd{sensors}\DIFaddend .
 \item \textbf{\DIFdelbegin \DIFdel{Constructed}%DIFDELCMD < \MBLOCKRIGHTBRACE %%%
 \DIFdel{a multi-scale LF/HF/TD current-feature representation and showed that it improves PCC-side separability under harmonic distortion and signal aggregation, while also enabling stronger motor-side performance}\DIFdelend \DIFaddbegin \DIFadd{Cross-motor adaptation with limited labeled data:}} \DIFadd{We evaluate a supervised adaptation strategy that fine-tunes a source-trained detector using complete labeled target-domain episodes, enabling a PCC balanced-accuracy gain of 21.62 percentage points for PMSM-to-ACIM transfer with a nominal 1\% target-episode budget}\DIFaddend .
 \item \textbf{\DIFdelbegin \DIFdel{Provided}%DIFDELCMD < \MBLOCKRIGHTBRACE %%%
@@ -253,7 +253,7 @@ For }\DIFaddend four-class severity assessment, the label is defined as
 \end{cases}
 \label{eq:severity_bins}
 }\end{equation}\DIFaddend
-\DIFdelbegin \DIFdel{corresponding to normal,mild,}\DIFdelend \DIFaddbegin \DIFadd{Cases 21--30 have $s=0.0050$ throughout because phase A remains fixed; all belong to the high-bias class. The resulting attack-window counts are 5,400 low, 7,200 }\DIFaddend medium, and \DIFdelbegin \DIFdel{severe conditions,respectively}\DIFdelend \DIFaddbegin \DIFadd{14,400 high}\DIFaddend .
+\DIFdelbegin \DIFdel{corresponding to normal,mild,}\DIFdelend \DIFaddbegin \DIFadd{Cases 21--30 have $s=0.0050$ throughout because phase A remains fixed; all belong to the high-severity class. The resulting attack-window counts are 5,400 low, 7,200 }\DIFaddend medium, and \DIFdelbegin \DIFdel{severe conditions,respectively}\DIFdelend \DIFaddbegin \DIFadd{14,400 high}\DIFaddend .
 Table~\ref{tab:cyberattack_dataset_structure} summarizes the swept single-phase, equal two-phase, and fixed-plus-swept two-phase FDIA cases. \DIFdelbegin \DIFdel{Across three speeds, three load settings, and two motor types, the dataset contains 540 total attack cases. Each recording consists of }\DIFdelend \DIFaddbegin \DIFadd{Each recording contains }\DIFaddend 30 consecutive 20-s episodes, with 10~s normal operation followed by 10~s FDIA operation. \DIFaddbegin \DIFadd{In total, the dataset contains 33,054 normal and 27,000 attack windows.
 }
 
@@ -665,7 +665,7 @@ partition within a repeat. $N$: number of windows.
 %DIFDELCMD <
 
 %DIFDELCMD < %%%
-\DIFdelend To represent both slow electromechanical behavior and faster attack-induced disturbances, a two-scale LF/HF feature pipeline was applied independently to each \DIFdelbegin \DIFdel{current channel. }\DIFdelend \DIFaddbegin \DIFadd{measured channel. Separate classifiers use these features for attack detection, motor localization, and injected-bias severity assessment.
+\DIFdelend To represent both slow electromechanical behavior and faster attack-induced disturbances, a two-scale LF/HF feature pipeline was applied independently to each \DIFdelbegin \DIFdel{current channel. }\DIFdelend \DIFaddbegin \DIFadd{measured channel. Separate classifiers use these features for attack detection, motor localization, and severity assessment.
 }
 
 \subsection{\DIFadd{LF/HF Feature Extraction Pipeline}}
@@ -803,18 +803,18 @@ The extracted LF/HF tensors were modeled using a one-dimensional InceptionTime a
 For the InceptionTime-based models, hyperparameter selection was performed separately for \DIFaddbegin \texttt{\DIFadd{fdia2}} \DIFadd{and }\texttt{\DIFadd{severity4}} \DIFadd{in }\DIFaddend the motor and PCC streams using validation-set balanced accuracy. The search varied depth \DIFdelbegin \DIFdel{, filters, bottleneck size, dropout }\DIFdelend \DIFaddbegin \DIFadd{(3/4/6), filters (16/24/32/48), bottleneck width (8/16/32), dropout (0.20/0.35/0.50)}\DIFaddend , learning rate \DIFaddbegin \DIFadd{($5\times10^{-4}$/$10^{-3}$)}\DIFaddend , weight decay \DIFaddbegin \DIFadd{($5\times10^{-5}$/$10^{-4}$)}\DIFaddend , and batch size \DIFaddbegin \DIFadd{(64/128)}\DIFaddend . Table~\ref{tab:search_top5_combined} summarizes the top-ranked configurations for both sensing streams \DIFaddbegin \DIFadd{across all three seeds. The motor--PCC severity gap persists across the leading configurations, indicating that the PCC limitation is not confined to one selected setting.
 }
 
-\DIFadd{The same 100 candidate configurations were evaluated for three classification tasks, two sensing streams, and three recording partitions, totaling 1,800 training runs}\DIFaddend .
-
-\DIFaddbegin \DIFadd{Training used Adam and weighted cross-entropy, assigning larger weights to less frequent classes. Each run used up to 60 epochs, with early stopping after 10 epochs without improvement in the validation criterion. The learning rate was halved after three unimproved epochs, down to $10^{-6}$. The best checkpoint and configuration were selected independently within each recording partition using validation balanced accuracy for }\texttt{\DIFadd{fdia2}} \DIFadd{and }\texttt{\DIFadd{severity4}}\DIFadd{; ties followed the fixed candidate order. Test results were not used for selection. For }\texttt{\DIFadd{fdia3}}\DIFadd{, a separate 100-configuration search maximized F1 averaged within episodes over the normal and attacked-motor classes, subject to at least 95\% validation event-detection and localization recall for each motor. An attack is detected if any attack window raises an alarm; localization additionally requires the correct motor.
+\DIFadd{The same 100 candidate configurations were evaluated for three classification tasks, two sensing streams, and three recording partitions, totaling 1,800 training runs.
 }
 
-\DIFadd{Reported test metrics are mean $\pm$ sample standard deviation over the three holdouts. Precision, recall, and F1 are macro-averaged, and balanced accuracy is the mean class recall. The standard deviations describe variation across recording assignments and model initializations, rather than independent physical replications.
+\DIFadd{Training used Adam and weighted cross-entropy, assigning larger weights to less frequent classes. Each run used up to 60 epochs, with early stopping after 10 epochs without improvement in the validation criterion. The learning rate was halved after three unimproved epochs, down to $10^{-6}$. The best checkpoint and configuration were selected independently within each recording partition using validation balanced accuracy for }\texttt{\DIFadd{fdia2}} \DIFadd{and }\texttt{\DIFadd{severity4}}\DIFadd{; ties followed the fixed candidate order. Test results were not used for selection. For }\texttt{\DIFadd{fdia3}}\DIFadd{, a separate 100-configuration search maximized F1 averaged within episodes over the normal and attacked-motor classes, subject to at least 95\% validation event-detection and localization recall for each motor. An attack is detected if any attack window raises an alarm; localization additionally requires the correct motor.
 }
 
+\DIFadd{Reported test metrics are mean $\pm$ sample standard deviation over the three holdouts. Precision, recall, and F1 are macro-averaged, and balanced accuracy is the mean class recall. The standard deviations describe variation across recording assignments and model initializations, rather than independent physical replications}\DIFaddend .
 
 
 
-\begin{table*}[p]
+
+\DIFaddbegin \begin{table*}[p]
 \centering
 \begin{adjustbox}{max width=\textwidth,max totalheight=0.87\textheight}
 \begin{minipage}{\textwidth}
@@ -978,6 +978,7 @@ The domain-adaptation strategy was implemented as supervised fine-tuning rather 
 
 Table~\ref{tab:all_tasks_in_domain} reports mixed-domain in-domain performance with ACIM and PMSM \DIFdelbegin \DIFdel{samples }\DIFdelend \DIFaddbegin \DIFadd{recordings }\DIFaddend in all splits \DIFdelbegin \DIFdel{. }\DIFdelend \DIFaddbegin \DIFadd{and no shared recordings or episodes between them.
 }\subsection{\DIFadd{In-Domain Baselines: Motor vs PCC}}
+
 \label{sec:in_domain}
 
 \DIFaddend The results show that motor-side sensing provides more discriminative attack signatures than PCC sensing for \DIFdelbegin \DIFdel{both (}\texttt{\DIFdel{fdia2}}%DIFAUXCMD
@@ -985,13 +986,8 @@ Table~\ref{tab:all_tasks_in_domain} reports mixed-domain in-domain performance w
 \DIFdel{). In addition, (}\DIFdelend \DIFaddbegin \DIFadd{all three tasks. PCC measurements enable shared monitoring, but the larger performance gap in }\DIFaddend \texttt{severity4} \DIFdelbegin \DIFdel{) is substantially more challenging than binary attackdetection, especially at PCC. }%DIFDELCMD <
 
 %DIFDELCMD < %%%
-\DIFdel{Thus, PCC-side severity estimates should be treated as }\DIFdelend \DIFaddbegin \DIFadd{shows that distinguishing bias levels is more difficult than detecting an attack. PCC severity estimates therefore support }\DIFaddend coarse diagnostics, \DIFdelbegin \DIFdel{whereas motor-side measurements support finer severity discrimination. Overall, PCC monitoring is more challenging than }\DIFdelend \DIFaddbegin \DIFadd{while }\DIFaddend motor-side \DIFdelbegin \DIFdel{monitoring, and severity assessment is harder than binary detection . These baseline findings motivate the subsequent cross-domain analysis, where the additional challenge of motor-type shift is introduced.}\DIFdelend \DIFaddbegin \DIFadd{sensing provides more reliable magnitude discrimination. Fig.~\ref{fig:main_confusion_matrices} shows the }\texttt{\DIFadd{fdia2}} \DIFadd{and }\texttt{\DIFadd{fdia3}} \DIFadd{confusion matrices; Fig.~\ref{fig:severity_detection_decisions}(a), (b) shows the }\texttt{\DIFadd{severity4}} \DIFadd{matrices.
-}
-
-
-
-\DIFadd{Exact-severity recall counts attacks assigned to the correct bias class. Severity-conditioned attack recall also counts attacks assigned to another nonzero bias class. Fig.~\ref{fig:severity_detection_decisions}(c), (d) presents this second view of the PCC severity model: it detects 88.1\% of high-bias attacks as some attack level, compared with 70.8\% assigned to the exact high-bias class. Thus, an incorrect severity estimate can still provide an attack indication. The same model labels 37.3\% of normal windows as attacks, so this detection benefit must be considered together with false alarms. These decisions come from the four-class model; the separately trained binary detector in Fig.~\ref{fig:main_confusion_matrices}(b) has fewer false alarms.
-}
+\DIFdel{Thus, PCC-side severity estimates should be treated as }\DIFdelend \DIFaddbegin \DIFadd{shows that distinguishing severity levels is more difficult than detecting an attack. PCC severity estimates therefore support }\DIFaddend coarse diagnostics, \DIFdelbegin \DIFdel{whereas }\DIFdelend \DIFaddbegin \DIFadd{while }\DIFaddend motor-side \DIFdelbegin \DIFdel{measurements support finer }\DIFdelend \DIFaddbegin \DIFadd{sensing provides more reliable }\DIFaddend severity discrimination.
+\DIFdelbegin \DIFdel{Overall, PCC monitoring is more challenging than motor-side monitoring, }\DIFdelend \DIFaddbegin
 
 
 
@@ -1066,6 +1062,9 @@ Task & Acc. & BA & Prec. & Recall & F1 \\\hline
 
 
 
+
+\DIFadd{Fig.~\ref{fig:main_confusion_matrices} compares the in-domain confusion matrices for }\texttt{\DIFadd{fdia2}} \DIFaddend and \DIFdelbegin \DIFdel{severity assessment is harder than binary detection. These baseline findings motivate the subsequent cross-domain analysis, where the additional challenge of motor-type shift is introduced}\DIFdelend \DIFaddbegin \texttt{\DIFadd{fdia3}}\DIFadd{. For }\texttt{\DIFadd{fdia2}}\DIFadd{, motor-side sensing yields a strongly diagonal confusion matrix for attack windows, with pooled false-positive (FP) and false-negative (FN) rates of 20.9\% and 2.3\%, respectively. PCC sensing yields 14.7\% false positives and 24.6\% false negatives, showing fewer false alarms but more missed attacks. For }\texttt{\DIFadd{fdia3}}\DIFadd{, the PCC model labels 37.3\% of PMSM attack windows as normal, compared with 9.7\% for ACIM attacks; fewer than 3\% of either motor\textquotesingle s attack windows are assigned to the other motor. The main attack-related error is therefore a missed alarm, particularly for PMSM, rather than confusion over which motor is attacked.
+}
 
 
 
@@ -1220,6 +1219,12 @@ Task & Acc. & BA & Prec. & Recall & F1 \\\hline
 
 
 
+\DIFadd{For }\texttt{\DIFadd{severity4}} \DIFadd{in Fig.~\ref{fig:severity_detection_decisions}(a), (b), PCC errors include both normal/attack confusion and confusion among the attack severity classes, indicating that PCC measurements retain coarse attack information but blur finer severity distinctions.
+}
+
+\DIFadd{Exact-severity recall counts attacks assigned to the correct severity class. Severity-conditioned attack recall also counts attacks assigned to another attack severity class. Fig.~\ref{fig:severity_detection_decisions}(c), (d) presents this second view of the PCC severity model: it detects 88.1\% of high-severity attacks, compared with 70.8\% assigned to the exact high-severity class. Thus, an incorrect severity estimate can still provide an attack indication. The same model labels 37.3\% of normal windows as attacks, so this detection benefit must be considered together with false alarms. These decisions come from the four-class model; the separately trained binary detector in Fig.~\ref{fig:main_confusion_matrices}(b) has fewer false alarms.
+}
+
 
 
 \begin{figure*}[p]
@@ -1363,18 +1368,193 @@ Task & Acc. & BA & Prec. & Recall & F1 \\\hline
 \put(134.0000,1.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont Predicted class}}
 \end{picture}}
 \endgroup
-\caption{Severity assessment: (a), (b) motor and PCC four-class matrices; (c) PCC normal/attack decisions by true severity; (d) collapsed PCC normal/attack matrix. Cells show row percentages pooled over three holdouts. N: normal; L/M/H: low/medium/high bias; A: any attack. Panels (c), (d) derive from the four-class PCC model.}
+\caption{Severity assessment: (a), (b) motor and PCC four-class matrices; (c) PCC normal/attack decisions by true severity; (d) collapsed PCC normal/attack matrix. Cells show row percentages pooled over three holdouts. N: normal; L/M/H: low/medium/high severity; A: any attack. Panels (c), (d) derive from the four-class PCC model.}
 \label{fig:severity_detection_decisions}
 
 \end{minipage}
 \end{minipage}
 \end{adjustbox}
 \end{figure*}
-\DIFaddend
 
 
 
-\subsection{Comparison with Deep and Classical ML Baselines}
+
+\DIFadd{Fig.~\ref{fig:pcc_detectability_bias_threshold} examines PCC }\texttt{\DIFadd{fdia2}} \DIFadd{sensitivity when probability thresholds are selected separately within each holdout to satisfy 1\%, 5\%, or 10\% normal-window false-positive budgets on validation data. At the 5\% budget, mean test false-positive rate falls from 14.82\% at the default 0.5 threshold to 5.29\%, while attack-window recall falls from 75.39\% to 66.75\%; attack-event recall remains 96.94\%. An event is detected when at least one window during the attack raises an alarm. At low severity, PMSM attacks are harder to detect than ACIM attacks: window recall is 9.4\% versus 48.1\%, and event recall is 79.2\% versus 88.9\%. Thus, high event recall can coexist with intermittent detection, and stricter false-alarm control reduces sensitivity to weak attacks.
+}
+
+
+
+\begin{figure*}[p]
+\centering
+\begin{adjustbox}{max width=\textwidth,max totalheight=0.87\textheight}
+\begin{minipage}{\textwidth}
+\centering
+% Complete new block: fig:pcc_detectability_bias_threshold
+\begin{minipage}[t]{\DiffColumnWidth}
+\centering
+\textcolor{blue}{\textbf{REVISED --- Figure 7 (main\_revised.tex)}}\par\smallskip
+
+\centering
+\includegraphics[width=\columnwidth]{figs_revised/pcc_detectability_bias_threshold.pdf}
+\caption{PCC \texttt{fdia2} detectability: (a) test operating points for validation-selected thresholds, with mean recall and sample SD across three holdouts; squares mark the default threshold and stars the 5\% validation false-positive budget; (b) window and event recall by severity level at the 5\% budget. In (b), repeated predictions for each physical episode are averaged before averaging episodes within a class.}
+\label{fig:pcc_detectability_bias_threshold}
+
+\end{minipage}
+\end{minipage}
+\end{adjustbox}
+\end{figure*}
+
+
+
+
+\DIFadd{Fig.~\ref{fig:case1_30_motor_pcc_detection_examples} shows a representative held-out ACIM sequence. The motor-side detector follows most normal/attack transitions, whereas intermittent misses and false alarms near the first low-severity attack illustrate the PCC detector\textquotesingle s difficulty in sustained monitoring. Root-mean-square (RMS) traces use 500-sample frames at stride 25, and predictions are placed at window ends. Green curves show attack probability, red curves show predicted labels, and dashed gray curves show true labels; the dotted threshold is 0.5}\DIFaddend .
+
+
+
+\DIFaddbegin \begin{figure*}[p]
+\centering
+\begin{adjustbox}{max width=\textwidth,max totalheight=0.87\textheight}
+\begin{minipage}{\textwidth}
+\centering
+% Complete old block: fig:case1_30_motor_pcc_detection_examples
+\begin{minipage}[t]{\DiffColumnWidth}
+\centering
+\textcolor{red}{\textbf{ORIGINAL --- Figure 6 (main.tex)}}\par\smallskip
+
+    \centering
+    \includegraphics[width=0.98\columnwidth]{figs/case1_30_motor_pcc_model_detection_200s_0p2s_rms61_continuous_revised.png}
+    {}
+    \vspace{0.3em}
+    \textbf{(a)} 200 s overview
+
+    \vspace{0.8em}
+
+    \includegraphics[width=0.98\columnwidth]{figs/case1_30_motor_pcc_model_detection_0_22s_0p2s_rms61_continuous_revised.png}
+
+    \vspace{0.3em}
+    \textbf{(b)} 0--22 s zoomed view
+    \DiffOriginalCaption{Figure 6: Representative continuous-signal FDIA detection example for the ACIM. Panel (a) shows the 200-s sequence, and panel (b) zooms into the minor attack transition.}
+
+
+\end{minipage}\par\vspace{1em}
+% Complete new block: fig:case1_30_motor_pcc_detection_examples
+\begin{minipage}[t]{\DiffColumnWidth}
+\centering
+\textcolor{blue}{\textbf{REVISED --- Figure 8 (main\_revised.tex)}}\par\smallskip
+
+\centering
+\begingroup\setlength{\unitlength}{1bp}
+\resizebox{0.98\linewidth}{!}{\begin{picture}(252,402)
+\put(151.0000,395.0000){\makebox(0,0){\color{black}\fontsize{9bp}{10bp}\selectfont (a) 200-s overview}}
+\put(54.0000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
+\put(63.7000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
+\put(68.5500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.05}}
+\put(73.4000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
+\put(83.1000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
+\put(87.9500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.10}}
+\put(92.8000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
+\put(102.5000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
+\put(107.3500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.15}}
+\put(112.2000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
+\put(121.9000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
+\put(126.7500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.20}}
+\put(131.6000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
+\put(141.3000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
+\put(146.1500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.25}}
+\put(151.0000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
+\put(160.7000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
+\put(165.5500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.30}}
+\put(170.4000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
+\put(180.1000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
+\put(184.9500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.35}}
+\put(189.8000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
+\put(199.5000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
+\put(204.3500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.40}}
+\put(209.2000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
+\put(218.9000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
+\put(223.7500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.45}}
+\put(228.6000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
+\put(238.3000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
+\put(243.1500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.50}}
+\put(26.0000,376.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont Bias (\%)}}
+\put(54,335){\includegraphics[viewport=55.00187500 255.79903999 238.37500000 309.43998591,clip,width=194bp,height=28bp]{figs_revised/figure6_overview_original_style.pdf}}
+\put(54,335){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
+\put(12.0000,349.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{Motor\\RMS}}}
+\put(50.0000,339.0381){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.22}}
+\put(50.0000,351.4920){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.23}}
+\put(54,298){\includegraphics[viewport=55.00187500 179.27659911 238.37500000 241.85770268,clip,width=194bp,height=28bp]{figs_revised/figure6_overview_original_style.pdf}}
+\put(54,298){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
+\put(12.0000,312.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{Motor\\score}}}
+\put(50.0000,299.2727){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.0}}
+\put(50.0000,312.0000){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.5}}
+\put(50.0000,324.7273){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.0}}
+\put(54,261){\includegraphics[viewport=55.00187500 111.69431588 238.37500000 165.33526180,clip,width=194bp,height=28bp]{figs_revised/figure6_overview_original_style.pdf}}
+\put(54,261){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
+\put(12.0000,275.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{PCC\\RMS}}}
+\put(50.0000,261.8090){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.95}}
+\put(50.0000,272.2451){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.00}}
+\put(50.0000,282.6812){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.05}}
+\put(54,224){\includegraphics[viewport=55.00187500 35.17187500 238.37500000 97.75297858,clip,width=194bp,height=28bp]{figs_revised/figure6_overview_original_style.pdf}}
+\put(54,224){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
+\put(12.0000,238.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{PCC\\score}}}
+\put(50.0000,225.2727){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.0}}
+\put(50.0000,238.0000){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.5}}
+\put(50.0000,250.7273){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.0}}
+\put(54.0000,217.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 0}}
+\put(102.5000,217.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 50}}
+\put(151.0000,217.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 100}}
+\put(199.5000,217.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 150}}
+\put(248.0000,217.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 200}}
+\put(151.0000,207.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont Time (s)}}
+\put(151.0000,190.0000){\makebox(0,0){\color{black}\fontsize{9bp}{10bp}\selectfont (b) 0--22-s detail}}
+\put(54.0000,167){\color[rgb]{0.665,0.809,0.887}\rule{88.1818bp}{8bp}}
+\put(142.1818,167){\color[rgb]{0.986,0.489,0.375}\rule{88.1818bp}{8bp}}
+\put(186.2727,180.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.05}}
+\put(230.3636,167){\color[rgb]{0.665,0.809,0.887}\rule{17.6364bp}{8bp}}
+\put(26.0000,171.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont Bias (\%)}}
+\put(54,130){\includegraphics[viewport=59.72687500 255.79903999 245.50000000 309.43998591,clip,width=194bp,height=28bp]{figs_revised/figure6_zoom_original_style.pdf}}
+\put(54,130){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
+\put(12.0000,144.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{Motor\\RMS}}}
+\put(50.0000,131.1569){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.225}}
+\put(50.0000,141.0041){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.230}}
+\put(50.0000,150.8513){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.235}}
+\put(54,93){\includegraphics[viewport=59.72687500 179.27659911 245.50000000 241.85770268,clip,width=194bp,height=28bp]{figs_revised/figure6_zoom_original_style.pdf}}
+\put(54,93){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
+\put(12.0000,107.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{Motor\\score}}}
+\put(50.0000,94.2727){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.0}}
+\put(50.0000,107.0000){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.5}}
+\put(50.0000,119.7273){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.0}}
+\put(54,56){\includegraphics[viewport=59.72687500 111.69431588 245.50000000 165.33526180,clip,width=194bp,height=28bp]{figs_revised/figure6_zoom_original_style.pdf}}
+\put(54,56){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
+\put(12.0000,70.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{PCC\\RMS}}}
+\put(50.0000,65.7333){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.00}}
+\put(50.0000,78.1919){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.05}}
+\put(54,19){\includegraphics[viewport=59.72687500 35.17187500 245.50000000 97.75297858,clip,width=194bp,height=28bp]{figs_revised/figure6_zoom_original_style.pdf}}
+\put(54,19){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
+\put(12.0000,33.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{PCC\\score}}}
+\put(50.0000,20.2727){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.0}}
+\put(50.0000,33.0000){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.5}}
+\put(50.0000,45.7273){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.0}}
+\put(54.0000,12.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 0}}
+\put(98.0909,12.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 5}}
+\put(142.1818,12.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 10}}
+\put(186.2727,12.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 15}}
+\put(230.3636,12.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 20}}
+\put(151.0000,2.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont Time (s)}}
+\end{picture}}
+\endgroup
+\caption{Held-out ACIM detection: (a) 200-s overview and (b) 22-s detail of the first attack onset. Shading denotes attack intervals.}
+\label{fig:case1_30_motor_pcc_detection_examples}
+
+\end{minipage}
+\end{minipage}
+\end{adjustbox}
+\end{figure*}
+
+
+
+
+\DIFaddend \subsection{Comparison with Deep and Classical ML Baselines}
 \label{sec:model_comparison}
 \DIFaddbegin
 
@@ -1538,7 +1718,21 @@ With only the nominal 1\% budget, PMSM-to-ACIM balanced accuracy rises from 36.0
 
 
 
-\DIFaddbegin \begin{table*}[p]
+\DIFdelbegin \subsection{\DIFdel{Error Analysis: Confusion Matrices and FP/FN Behavior}}
+%DIFAUXCMD
+\addtocounter{subsection}{-1}%DIFAUXCMD
+%DIFDELCMD < \label{sec:error_analysis}
+%DIFDELCMD < %%%
+\DIFdel{Fig.~\ref{fig:main_confusion_matrices} compares the in-domain confusion matrices for }\texttt{\DIFdel{fdia2}} %DIFAUXCMD
+\DIFdel{and }\texttt{\DIFdel{severity4}}%DIFAUXCMD
+\DIFdel{. For }\texttt{\DIFdel{fdia2}}%DIFAUXCMD
+\DIFdel{, motor-side sensing yields a strongly diagonal confusion matrix with low false-positive and false-negative rates of 0.75\% and 1.56\%, respectively, whereas PCC sensing increases these rates to 6.55\% and 15.46\% because the attack is observed only through the aggregated current response. For }\texttt{\DIFdel{severity4}}%DIFAUXCMD
+\DIFdel{, PCC errors concentrate between adjacent classes, especially normal/mild and mild/medium, indicating that PCC measurements retain coarse attack information but blur finer severity distinctions.
+}%DIFDELCMD <
+
+%DIFDELCMD < %%%
+\DIFdel{Fig.~\ref{fig:case1_30_motor_pcc_detection_examples} complements the aggregate confusion-matrix results by showing a representative ACIM detection sequence on a continuous experimental signal. Both sensing locations follow the scheduled normal/FDIA intervals, but the motor-side detector produces cleaner transitions than the PCC-side detector, especially near the first attack onset and low-severity FDIA intervals. These results indicate that motor-side measurements are more separable, while PCC measurements remain useful but less reliable for fine severity discrimination.
+}\DIFdelend \DIFaddbegin \begin{table*}[p]
 \centering
 \begin{adjustbox}{max width=\textwidth,max totalheight=0.87\textheight}
 \begin{minipage}{\textwidth}
@@ -1592,192 +1786,11 @@ PMSM $\to$ ACIM & \mbox{56.00\,$\pm$\,5.69} & \mbox{77.62\,$\pm$\,9.40} & \mbox{
 \end{minipage}
 \end{adjustbox}
 \end{table*}
+\DIFaddend
 
 
 
-
-\DIFaddend \subsection{Error Analysis: Confusion Matrices and FP/FN Behavior}
-\label{sec:error_analysis}
-\DIFaddbegin
-
-\DIFaddend Fig.~\ref{fig:main_confusion_matrices} compares the in-domain confusion matrices for \texttt{fdia2} and \texttt{\DIFdelbegin \DIFdel{severity4}\DIFdelend \DIFaddbegin \DIFadd{fdia3}\DIFaddend }. For \texttt{fdia2}, motor-side sensing yields a strongly diagonal confusion matrix \DIFdelbegin \DIFdel{with low }\DIFdelend \DIFaddbegin \DIFadd{for attack windows, with pooled }\DIFaddend false-positive \DIFaddbegin \DIFadd{(FP) }\DIFaddend and false-negative \DIFdelbegin \DIFdel{rates of 0.75\% and 1.56}\DIFdelend \DIFaddbegin \DIFadd{(FN) rates of 20.9\% and 2.3}\DIFaddend \%, respectively\DIFdelbegin \DIFdel{, whereas PCC sensing increases these rates to 6.55\% and 15.46\% because the attack is observed only through the aggregated current response}\DIFdelend \DIFaddbegin \DIFadd{. PCC sensing yields 14.7\% false positives and 24.6\% false negatives, showing fewer false alarms but more missed attacks. For }\texttt{\DIFadd{fdia3}}\DIFadd{, the PCC model labels 37.3\% of PMSM attack windows as normal, compared with 9.7\% for ACIM attacks; fewer than 3\% of either motor\textquotesingle s attack windows are assigned to the other motor. The main attack-related error is therefore a missed alarm, particularly for PMSM, rather than confusion over which motor is attacked}\DIFaddend . For \texttt{severity4} \DIFaddbegin \DIFadd{in Fig.~\ref{fig:severity_detection_decisions}(a), (b)}\DIFaddend , PCC errors \DIFdelbegin \DIFdel{concentrate between adjacent classes, especially }\DIFdelend \DIFaddbegin \DIFadd{include both }\DIFaddend normal/\DIFdelbegin \DIFdel{mild and mild/medium}\DIFdelend \DIFaddbegin \DIFadd{attack confusion and confusion among the nonzero bias classes}\DIFaddend , indicating that PCC measurements retain coarse attack information but blur finer severity distinctions.
-
-Fig.~\DIFdelbegin \DIFdel{\ref{fig:case1_30_motor_pcc_detection_examples} complements the aggregate confusion-matrix results by showing a representative ACIM detection sequenceon a continuous experimental signal. Both sensing locations follow the scheduled normal/FDIA intervals, but the }\DIFdelend \DIFaddbegin \DIFadd{\ref{fig:pcc_detectability_bias_threshold} examines PCC }\texttt{\DIFadd{fdia2}} \DIFadd{sensitivity when probability thresholds are selected separately within each holdout to satisfy 1\%, 5\%, or 10\% normal-window false-positive budgets on validation data. At the 5\% budget, mean test false-positive rate falls from 14.82\% at the default 0.5 threshold to 5.29\%, while attack-window recall falls from 75.39\% to 66.75\%; attack-event recall remains 96.94\%. An event is detected when at least one window during the attack raises an alarm. Low-bias PMSM attacks are particularly difficult: window recall is 9.4\%, although 79.2\% of events contain an alarm. Thus, high event recall can coexist with intermittent detection, and stricter false-alarm control reduces sensitivity to weak attacks.
-}
-
-
-
-\begin{figure*}[p]
-\centering
-\begin{adjustbox}{max width=\textwidth,max totalheight=0.87\textheight}
-\begin{minipage}{\textwidth}
-\centering
-% Complete new block: fig:pcc_detectability_bias_threshold
-\begin{minipage}[t]{\DiffColumnWidth}
-\centering
-\textcolor{blue}{\textbf{REVISED --- Figure 7 (main\_revised.tex)}}\par\smallskip
-
-\centering
-\includegraphics[width=\columnwidth]{figs_revised/pcc_detectability_bias_threshold.pdf}
-\caption{PCC \texttt{fdia2} detectability: (a) test operating points for validation-selected thresholds, with mean recall and sample SD across three holdouts; squares mark the default threshold and stars the 5\% validation false-positive budget; (b) window and event recall by maximum injected-bias class at the 5\% budget. In (b), repeated predictions for each physical episode are averaged before averaging episodes within a class.}
-\label{fig:pcc_detectability_bias_threshold}
-
-\end{minipage}
-\end{minipage}
-\end{adjustbox}
-\end{figure*}
-
-
-
-
-\DIFadd{Fig.~\ref{fig:case1_30_motor_pcc_detection_examples} shows a representative held-out ACIM sequence. The }\DIFaddend motor-side detector \DIFdelbegin \DIFdel{produces cleaner transitionsthan the PCC-side detector, especially }\DIFdelend \DIFaddbegin \DIFadd{follows most normal/attack transitions, whereas intermittent misses and false alarms }\DIFaddend near the first \DIFdelbegin \DIFdel{attack onset and low-severity FDIA intervals. These results indicate that motor-side measurements are more separable, while PCC measurements remain useful but less reliable for fine severity discrimination}\DIFdelend \DIFaddbegin \DIFadd{low-bias attack illustrate the PCC detector\textquotesingle s difficulty in sustained monitoring. Root-mean-square (RMS) traces use 500-sample frames at stride 25, and predictions are placed at window ends. Green curves show attack probability, red curves show predicted labels, and dashed gray curves show true labels; the dotted threshold is 0.5}\DIFaddend .
-
-
-
-\DIFaddbegin \begin{figure*}[p]
-\centering
-\begin{adjustbox}{max width=\textwidth,max totalheight=0.87\textheight}
-\begin{minipage}{\textwidth}
-\centering
-% Complete old block: fig:case1_30_motor_pcc_detection_examples
-\begin{minipage}[t]{\DiffColumnWidth}
-\centering
-\textcolor{red}{\textbf{ORIGINAL --- Figure 6 (main.tex)}}\par\smallskip
-
-    \centering
-    \includegraphics[width=0.98\columnwidth]{figs/case1_30_motor_pcc_model_detection_200s_0p2s_rms61_continuous_revised.png}
-    {}
-    \vspace{0.3em}
-    \textbf{(a)} 200 s overview
-
-    \vspace{0.8em}
-
-    \includegraphics[width=0.98\columnwidth]{figs/case1_30_motor_pcc_model_detection_0_22s_0p2s_rms61_continuous_revised.png}
-
-    \vspace{0.3em}
-    \textbf{(b)} 0--22 s zoomed view
-    \DiffOriginalCaption{Figure 6: Representative continuous-signal FDIA detection example for the ACIM. Panel (a) shows the 200-s sequence, and panel (b) zooms into the minor attack transition.}
-
-
-\end{minipage}\par\vspace{1em}
-% Complete new block: fig:case1_30_motor_pcc_detection_examples
-\begin{minipage}[t]{\DiffColumnWidth}
-\centering
-\textcolor{blue}{\textbf{REVISED --- Figure 8 (main\_revised.tex)}}\par\smallskip
-
-\centering
-\begingroup\setlength{\unitlength}{1bp}
-\resizebox{0.98\linewidth}{!}{\begin{picture}(252,402)
-\put(151.0000,395.0000){\makebox(0,0){\color{black}\fontsize{9bp}{10bp}\selectfont (a) 200-s overview}}
-\put(54.0000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
-\put(63.7000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
-\put(68.5500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.05}}
-\put(73.4000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
-\put(83.1000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
-\put(87.9500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.10}}
-\put(92.8000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
-\put(102.5000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
-\put(107.3500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.15}}
-\put(112.2000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
-\put(121.9000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
-\put(126.7500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.20}}
-\put(131.6000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
-\put(141.3000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
-\put(146.1500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.25}}
-\put(151.0000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
-\put(160.7000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
-\put(165.5500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.30}}
-\put(170.4000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
-\put(180.1000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
-\put(184.9500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.35}}
-\put(189.8000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
-\put(199.5000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
-\put(204.3500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.40}}
-\put(209.2000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
-\put(218.9000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
-\put(223.7500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.45}}
-\put(228.6000,372){\color[rgb]{0.665,0.809,0.887}\rule{9.7000bp}{8bp}}
-\put(238.3000,372){\color[rgb]{0.986,0.489,0.375}\rule{9.7000bp}{8bp}}
-\put(243.1500,385.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.50}}
-\put(26.0000,376.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont Bias (\%)}}
-\put(54,335){\includegraphics[viewport=55.00187500 255.79903999 238.37500000 309.43998591,clip,width=194bp,height=28bp]{figs_revised/figure6_overview_original_style.pdf}}
-\put(54,335){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
-\put(12.0000,349.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{Motor\\RMS}}}
-\put(50.0000,339.0381){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.22}}
-\put(50.0000,351.4920){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.23}}
-\put(54,298){\includegraphics[viewport=55.00187500 179.27659911 238.37500000 241.85770268,clip,width=194bp,height=28bp]{figs_revised/figure6_overview_original_style.pdf}}
-\put(54,298){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
-\put(12.0000,312.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{Motor\\score}}}
-\put(50.0000,299.2727){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.0}}
-\put(50.0000,312.0000){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.5}}
-\put(50.0000,324.7273){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.0}}
-\put(54,261){\includegraphics[viewport=55.00187500 111.69431588 238.37500000 165.33526180,clip,width=194bp,height=28bp]{figs_revised/figure6_overview_original_style.pdf}}
-\put(54,261){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
-\put(12.0000,275.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{PCC\\RMS}}}
-\put(50.0000,261.8090){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.95}}
-\put(50.0000,272.2451){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.00}}
-\put(50.0000,282.6812){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.05}}
-\put(54,224){\includegraphics[viewport=55.00187500 35.17187500 238.37500000 97.75297858,clip,width=194bp,height=28bp]{figs_revised/figure6_overview_original_style.pdf}}
-\put(54,224){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
-\put(12.0000,238.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{PCC\\score}}}
-\put(50.0000,225.2727){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.0}}
-\put(50.0000,238.0000){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.5}}
-\put(50.0000,250.7273){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.0}}
-\put(54.0000,217.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 0}}
-\put(102.5000,217.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 50}}
-\put(151.0000,217.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 100}}
-\put(199.5000,217.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 150}}
-\put(248.0000,217.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 200}}
-\put(151.0000,207.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont Time (s)}}
-\put(151.0000,190.0000){\makebox(0,0){\color{black}\fontsize{9bp}{10bp}\selectfont (b) 0--22-s detail}}
-\put(54.0000,167){\color[rgb]{0.665,0.809,0.887}\rule{88.1818bp}{8bp}}
-\put(142.1818,167){\color[rgb]{0.986,0.489,0.375}\rule{88.1818bp}{8bp}}
-\put(186.2727,180.0000){\makebox(0,0){\color{black}\fontsize{7.5bp}{8.5bp}\selectfont 0.05}}
-\put(230.3636,167){\color[rgb]{0.665,0.809,0.887}\rule{17.6364bp}{8bp}}
-\put(26.0000,171.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont Bias (\%)}}
-\put(54,130){\includegraphics[viewport=59.72687500 255.79903999 245.50000000 309.43998591,clip,width=194bp,height=28bp]{figs_revised/figure6_zoom_original_style.pdf}}
-\put(54,130){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
-\put(12.0000,144.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{Motor\\RMS}}}
-\put(50.0000,131.1569){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.225}}
-\put(50.0000,141.0041){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.230}}
-\put(50.0000,150.8513){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.235}}
-\put(54,93){\includegraphics[viewport=59.72687500 179.27659911 245.50000000 241.85770268,clip,width=194bp,height=28bp]{figs_revised/figure6_zoom_original_style.pdf}}
-\put(54,93){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
-\put(12.0000,107.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{Motor\\score}}}
-\put(50.0000,94.2727){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.0}}
-\put(50.0000,107.0000){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.5}}
-\put(50.0000,119.7273){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.0}}
-\put(54,56){\includegraphics[viewport=59.72687500 111.69431588 245.50000000 165.33526180,clip,width=194bp,height=28bp]{figs_revised/figure6_zoom_original_style.pdf}}
-\put(54,56){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
-\put(12.0000,70.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{PCC\\RMS}}}
-\put(50.0000,65.7333){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.00}}
-\put(50.0000,78.1919){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.05}}
-\put(54,19){\includegraphics[viewport=59.72687500 35.17187500 245.50000000 97.75297858,clip,width=194bp,height=28bp]{figs_revised/figure6_zoom_original_style.pdf}}
-\put(54,19){\color{black}\linethickness{0.35bp}\framebox(194,28){}}
-\put(12.0000,33.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont \shortstack{PCC\\score}}}
-\put(50.0000,20.2727){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.0}}
-\put(50.0000,33.0000){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 0.5}}
-\put(50.0000,45.7273){\makebox(0,0)[r]{\color{black}\fontsize{8bp}{9bp}\selectfont 1.0}}
-\put(54.0000,12.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 0}}
-\put(98.0909,12.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 5}}
-\put(142.1818,12.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 10}}
-\put(186.2727,12.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 15}}
-\put(230.3636,12.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont 20}}
-\put(151.0000,2.0000){\makebox(0,0){\color{black}\fontsize{8bp}{9bp}\selectfont Time (s)}}
-\end{picture}}
-\endgroup
-\caption{Held-out ACIM detection: (a) 200-s overview and (b) 22-s detail of the first attack onset. Shading denotes attack intervals.}
-\label{fig:case1_30_motor_pcc_detection_examples}
-
-\end{minipage}
-\end{minipage}
-\end{adjustbox}
-\end{figure*}
-
-
-
-
-\DIFaddend \section{LATENCY AND REDUCED-FEATURE INFERENCE ANALYSIS}
+\section{LATENCY AND REDUCED-FEATURE INFERENCE ANALYSIS}
 \label{sec:realtime}
 \DIFaddbegin
 
@@ -1791,7 +1804,8 @@ Fig.~\DIFdelbegin \DIFdel{\ref{fig:case1_30_motor_pcc_detection_examples} comple
 
 \DIFaddend Runtime was benchmarked on an Intel Core Ultra 9 285K CPU and NVIDIA RTX 5090 GPU using the selected \DIFaddbegin \DIFadd{seed-1234 }\DIFaddend LF/HF-Inception \DIFaddbegin \DIFadd{binary }\DIFaddend pipelines. The benchmark was split into three stages: (i) LF/HF feature extraction from one 2{,}000-sample raw window, (ii) \DIFaddbegin \DIFadd{normalization, host-to-device transfer, and }\DIFaddend model inference on the resulting feature tensor, and (iii) end-to-end per-window execution. \DIFdelbegin \DIFdel{GPU inference was measured with and without host-to-device transfer}\DIFdelend \DIFaddbegin \DIFadd{Each variant used 10 warm-up runs and 50 timed repetitions, with randomized variant order. Processing starts from an available measurement window; acquisition and disk I/O are excluded}\DIFaddend .
 
-Table~\ref{tab:runtime_latency} \DIFdelbegin \DIFdel{summarizes the measured per-window latencies. For the PCC stream, LF/HF feature extraction required 21.72~ms on CPU and the Inception model needs only 0.71~ms on GPU. When host-to-device transfer was included, the GPU inference stage remained sub-millisecond at 0.74~ms. As a result, the PCC end-to-end latency was only 22.46~ms for End-to-End inference. A similar pattern was observed for the motor stream. Feature extraction required 65.25~ms on CPU, while model inference required 0.36~ms on GPU. Including transfer, the GPU inference stage was 0.38~ms, leading to an end-to-end latency of 65.63~ms. For the tested PCC pipeline, the measured end-to-end latency was 22.46 ms under the reported hardware configuration. In terms of throughput, the end-to-end PCC pipeline sustained 44.53 windows/s, while the corresponding motor pipeline sustained 15.24 windows/s}\DIFdelend \DIFaddbegin \DIFadd{shows that feature extraction dominates processing time. Reducing feature-computation cost therefore offers greater scope for lowering latency than further reducing network-inference time}\DIFaddend .
+Table~\ref{tab:runtime_latency} \DIFdelbegin \DIFdel{summarizes the measured per-window latencies. For the PCC stream, LF/HF feature extraction required 21.72~ms on CPU and the Inception model needs only 0.71~ms on GPU. When host-to-device transfer was included, the GPU inference stage remained sub-millisecond at 0.74~ms. As a result, the PCC end-to-end latency was only 22.46~ms for End-to-End inference.
+A similar pattern was observed for the motor stream. Feature extraction required 65.25~ms on CPU, while model inference required 0.36~ms on GPU. Including transfer, the GPU inference stage was 0.38~ms, leading to an end-to-end latency of 65.63~ms. For the tested PCC pipeline, the measured }\DIFdelend \DIFaddbegin \DIFadd{shows that feature extraction dominates processing time. Implementing feature extraction on the data-acquisition device or a dedicated edge accelerator could reduce host processing load and allow computation during acquisition. Any }\DIFaddend end-to-end latency \DIFdelbegin \DIFdel{was 22.46 ms under the reported hardwareconfiguration. In terms of throughput, the end-to-end PCC pipeline sustained 44.53 windows/s, while the corresponding motor pipeline sustained 15.24 windows/s}\DIFdelend \DIFaddbegin \DIFadd{reduction must be verified on the target hardware}\DIFaddend .
 
 
 
@@ -2127,7 +2141,7 @@ Second, the domain-adaptation analysis is based on supervised few-shot fine-tuni
 
 Third, the deployment analysis was performed using a GPU-assisted software implementation and focused mainly on the binary FDIA detection task; embedded implementation and task-specific optimization for severity assessment remain future work.
 
-Finally, \DIFdelbegin \DIFdel{some baselines were competitive under macro-F1; therefore, the conclusions are strongest for accuracy and }\DIFdelend \DIFaddbegin \DIFadd{PCC severity classification and false alarms remain limitations; stricter thresholds also reduce low-bias PMSM detection. Some severity baselines achieved higher accuracy or macro F1; the proposed model's severity advantage is in mean }\DIFaddend balanced accuracy, not universal model dominance.
+Finally, \DIFdelbegin \DIFdel{some baselines were competitive under macro-F1; therefore, the conclusions are strongest for accuracy and }\DIFdelend \DIFaddbegin \DIFadd{PCC severity classification and false alarms remain limitations; stricter thresholds also reduce low-severity PMSM detection. Some severity baselines achieved higher accuracy or macro F1; the proposed model's severity advantage is in mean }\DIFaddend balanced accuracy, not universal model dominance.
 
 \DIFdelbegin \begin{figure*}[p]
 \centering

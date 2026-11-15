@@ -32,7 +32,7 @@
 \maketitle
 
 \begin{abstract}
-False-data-injection attacks on current feedback can compromise the operation of inverter-fed motor drives. In heterogeneous multi-motor systems, installing monitoring sensors at each motor increases instrumentation requirements, while measurements at the shared point of common coupling (PCC) combine responses from different drives. This aggregation makes it difficult to detect small attacks, identify the affected motor, and distinguish injected-bias levels, limiting the use of centralized monitoring.
+False-data-injection attacks on current feedback can compromise the operation of inverter-fed motor drives. In heterogeneous multi-motor systems, installing monitoring sensors at each motor increases instrumentation requirements, while measurements at the shared point of common coupling (PCC) combine responses from different drives. This aggregation makes it difficult to detect small attacks, identify the affected motor, and distinguish severity levels, limiting the use of centralized monitoring.
 This paper addresses these tasks using PCC voltage and current measurements, with motor-terminal currents evaluated separately as a reference. Multiscale electrical features and task-specific InceptionTime classifiers are validated on a platform containing an alternating current induction motor and a permanent magnet synchronous motor. The evaluation keeps complete recordings and their episodes separate across training, validation, and test sets and examines cross-motor adaptation and selective feature computation.
 PCC measurements achieve mean accuracies of 80.78\% for attack detection and 78.49\% for joint detection and motor localization, supporting monitoring without dedicated motor-terminal sensors. Severity classification remains more challenging, with 61.00\% accuracy. Target-domain fine-tuning improves cross-motor transfer, while feature pruning retains 81.53\% balanced detection accuracy with 18 of 74 PCC features. These results establish the feasibility and current limitations of PCC monitoring on the tested heterogeneous drive platform.
 \end{abstract}
@@ -58,7 +58,7 @@ The problem becomes more difficult in heterogeneous multi-motor settings. ACIM a
 The main contributions of this work are as follows:
 
 \begin{itemize}
-\item \textbf{Nonintrusive FDIA monitoring in heterogeneous motor drives:} We develop and experimentally validate a PCC monitoring framework that combines LF, HF, and TD electrical features with task-specific InceptionTime classifiers, enabling attack detection, localization to the ACIM or PMSM, and injected-bias severity assessment without dedicated motor-terminal sensors.
+\item \textbf{Nonintrusive FDIA monitoring in heterogeneous motor drives:} We develop and experimentally validate a PCC monitoring framework that combines LF, HF, and TD electrical features with task-specific InceptionTime classifiers, enabling attack detection, localization to the ACIM or PMSM, and severity assessment without dedicated motor-terminal sensors.
 \item \textbf{Cross-motor adaptation with limited labeled data:} We evaluate a supervised adaptation strategy that fine-tunes a source-trained detector using complete labeled target-domain episodes, enabling a PCC balanced-accuracy gain of 21.62 percentage points for PMSM-to-ACIM transfer with a nominal 1\% target-episode budget.
 \item \textbf{Computationally efficient PCC monitoring:} We develop a reduced-feature inference pipeline that selects features using validation-set permutation importance and computes only the selected features and their required intermediate quantities, enabling detection with 18 of 74 features at 81.53\% mean balanced accuracy.
 \end{itemize}
@@ -128,7 +128,7 @@ y_{\mathrm{severity4}} =
 \end{cases}
 \label{eq:severity_bins}
 \end{equation}
-Cases 21--30 have $s=0.0050$ throughout because phase A remains fixed; all belong to the high-bias class. The resulting attack-window counts are 5,400 low, 7,200 medium, and 14,400 high.
+Cases 21--30 have $s=0.0050$ throughout because phase A remains fixed; all belong to the high-severity class. The resulting attack-window counts are 5,400 low, 7,200 medium, and 14,400 high.
 Table~\ref{tab:cyberattack_dataset_structure} summarizes the swept single-phase, equal two-phase, and fixed-plus-swept two-phase FDIA cases. Each recording contains 30 consecutive 20-s episodes, with 10~s normal operation followed by 10~s FDIA operation. In total, the dataset contains 33,054 normal and 27,000 attack windows.
 
 \begin{table}[t]
@@ -347,7 +347,7 @@ partition within a repeat. $N$: number of windows.
 \section{The Proposed Method}
 \label{sec:method}
 
-To represent both slow electromechanical behavior and faster attack-induced disturbances, a two-scale LF/HF feature pipeline was applied independently to each measured channel. Separate classifiers use these features for attack detection, motor localization, and injected-bias severity assessment.
+To represent both slow electromechanical behavior and faster attack-induced disturbances, a two-scale LF/HF feature pipeline was applied independently to each measured channel. Separate classifiers use these features for attack detection, motor localization, and severity assessment.
 
 \subsection{LF/HF Feature Extraction Pipeline}
 \label{sec:lfhf_features}
@@ -530,13 +530,10 @@ The domain-adaptation strategy was implemented as supervised fine-tuning rather 
 
 Table~\ref{tab:all_tasks_in_domain} reports mixed-domain in-domain performance with ACIM and PMSM recordings in all splits and no shared recordings or episodes between them.
 \subsection{In-Domain Baselines: Motor vs PCC}
+
 \label{sec:in_domain}
 
-The results show that motor-side sensing provides more discriminative attack signatures than PCC sensing for all three tasks. PCC measurements enable shared monitoring, but the larger performance gap in \texttt{severity4} shows that distinguishing bias levels is more difficult than detecting an attack. PCC severity estimates therefore support coarse diagnostics, while motor-side sensing provides more reliable magnitude discrimination. Fig.~\ref{fig:main_confusion_matrices} shows the \texttt{fdia2} and \texttt{fdia3} confusion matrices; Fig.~\ref{fig:severity_detection_decisions}(a), (b) shows the \texttt{severity4} matrices.
-
-
-
-Exact-severity recall counts attacks assigned to the correct bias class. Severity-conditioned attack recall also counts attacks assigned to another nonzero bias class. Fig.~\ref{fig:severity_detection_decisions}(c), (d) presents this second view of the PCC severity model: it detects 88.1\% of high-bias attacks as some attack level, compared with 70.8\% assigned to the exact high-bias class. Thus, an incorrect severity estimate can still provide an attack indication. The same model labels 37.3\% of normal windows as attacks, so this detection benefit must be considered together with false alarms. These decisions come from the four-class model; the separately trained binary detector in Fig.~\ref{fig:main_confusion_matrices}(b) has fewer false alarms.
+The results show that motor-side sensing provides more discriminative attack signatures than PCC sensing for all three tasks. PCC measurements enable shared monitoring, but the larger performance gap in \texttt{severity4} shows that distinguishing severity levels is more difficult than detecting an attack. PCC severity estimates therefore support coarse diagnostics, while motor-side sensing provides more reliable severity discrimination.
 
 \begin{table}[t]
 \centering
@@ -559,6 +556,8 @@ Task & Acc. & BA & Prec. & Recall & F1 \\\hline
 \hline\end{tabular}
 \par\smallskip\begin{minipage}{\columnwidth}\scriptsize Cells show mean above ($\pm$ sample SD), over three holdouts; this is not a range or confidence interval. BA: balanced accuracy. Precision, recall, and F1 are macro-averaged.\end{minipage}
 \end{table}
+
+Fig.~\ref{fig:main_confusion_matrices} compares the in-domain confusion matrices for \texttt{fdia2} and \texttt{fdia3}. For \texttt{fdia2}, motor-side sensing yields a strongly diagonal confusion matrix for attack windows, with pooled false-positive (FP) and false-negative (FN) rates of 20.9\% and 2.3\%, respectively. PCC sensing yields 14.7\% false positives and 24.6\% false negatives, showing fewer false alarms but more missed attacks. For \texttt{fdia3}, the PCC model labels 37.3\% of PMSM attack windows as normal, compared with 9.7\% for ACIM attacks; fewer than 3\% of either motor\textquotesingle s attack windows are assigned to the other motor. The main attack-related error is therefore a missed alarm, particularly for PMSM, rather than confusion over which motor is attacked.
 
 \begin{figure}[t]
 \centering
@@ -653,6 +652,10 @@ Task & Acc. & BA & Prec. & Recall & F1 \\\hline
 \caption{Detection and motor localization: (a), (b) \texttt{fdia2}; (c), (d) \texttt{fdia3}. Cells show row percentages pooled over three holdouts. N: neither motor attacked; A: any attack; AC: ACIM attacked; PM: PMSM attacked.}
 \label{fig:main_confusion_matrices}
 \end{figure}
+
+For \texttt{severity4} in Fig.~\ref{fig:severity_detection_decisions}(a), (b), PCC errors include both normal/attack confusion and confusion among the attack severity classes, indicating that PCC measurements retain coarse attack information but blur finer severity distinctions.
+
+Exact-severity recall counts attacks assigned to the correct severity class. Severity-conditioned attack recall also counts attacks assigned to another attack severity class. Fig.~\ref{fig:severity_detection_decisions}(c), (d) presents this second view of the PCC severity model: it detects 88.1\% of high-severity attacks, compared with 70.8\% assigned to the exact high-severity class. Thus, an incorrect severity estimate can still provide an attack indication. The same model labels 37.3\% of normal windows as attacks, so this detection benefit must be considered together with false alarms. These decisions come from the four-class model; the separately trained binary detector in Fig.~\ref{fig:main_confusion_matrices}(b) has fewer false alarms.
 
 \begin{figure}[t]
 \centering
@@ -786,116 +789,20 @@ Task & Acc. & BA & Prec. & Recall & F1 \\\hline
 \put(134.0000,1.0000){\makebox(0,0){\color[rgb]{0,0,0}\fontsize{9.5bp}{10.5bp}\selectfont Predicted class}}
 \end{picture}}
 \endgroup
-\caption{Severity assessment: (a), (b) motor and PCC four-class matrices; (c) PCC normal/attack decisions by true severity; (d) collapsed PCC normal/attack matrix. Cells show row percentages pooled over three holdouts. N: normal; L/M/H: low/medium/high bias; A: any attack. Panels (c), (d) derive from the four-class PCC model.}
+\caption{Severity assessment: (a), (b) motor and PCC four-class matrices; (c) PCC normal/attack decisions by true severity; (d) collapsed PCC normal/attack matrix. Cells show row percentages pooled over three holdouts. N: normal; L/M/H: low/medium/high severity; A: any attack. Panels (c), (d) derive from the four-class PCC model.}
 \label{fig:severity_detection_decisions}
 \end{figure}
 
-\subsection{Comparison with Deep and Classical ML Baselines}
-\label{sec:model_comparison}
-
-To benchmark the proposed LF/HF Inception-based model, representative deep-learning and classical machine-learning (ML) baselines were evaluated on the PCC-based \texttt{fdia2} and \texttt{severity4} tasks, which were the most challenging in-domain settings. The baselines include ResNet, LSTM-FCN, Random Forest, XGBoost, and MultiRocket~\cite{tan2022multirocket}, while the proposed model uses the final stream-specific InceptionTime configuration selected by validation-based hyperparameter search. All methods use the same recording partitions and feature inputs; search budgets differ between model families. As shown in Table~\ref{tab:model_comparison_hard_tasks}, the proposed model achieved the highest mean accuracy, balanced accuracy, and F1 score among the evaluated baselines for PCC binary detection, and the highest mean balanced accuracy for PCC severity assessment. For \texttt{severity4}, XGBoost achieved higher accuracy and LSTM-FCN slightly higher macro F1. The proposed model therefore improves average class recall for PCC severity assessment, while the preferred model depends on the evaluation metric.
-
-\begin{table}[t]
-\centering
-\footnotesize
-\caption{PCC baseline comparison on \texttt{fdia2} and \texttt{severity4} (\%).}
-\label{tab:model_comparison_hard_tasks}
-\renewcommand{\arraystretch}{1.15}
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{@{}lccc@{}}
-\hline
-Method & Accuracy & BA & Macro F1 \\\hline
-\hline\multicolumn{4}{c}{\textit{\texttt{fdia2}}} \\\hline
-InceptionTime & \mbox{\textbf{80.78}\,$\pm$\,2.95} & \mbox{\textbf{80.29}\,$\pm$\,3.03} & \mbox{\textbf{80.42}\,$\pm$\,2.96} \\
-ResNet & \mbox{73.91\,$\pm$\,5.78} & \mbox{73.99\,$\pm$\,5.33} & \mbox{73.76\,$\pm$\,5.66} \\
-LSTM-FCN & \mbox{72.57\,$\pm$\,4.89} & \mbox{72.52\,$\pm$\,4.31} & \mbox{72.35\,$\pm$\,4.66} \\
-Rand. Forest & \mbox{70.43\,$\pm$\,1.00} & \mbox{68.69\,$\pm$\,0.74} & \mbox{68.45\,$\pm$\,0.85} \\
-XGBoost & \mbox{75.37\,$\pm$\,0.81} & \mbox{73.84\,$\pm$\,1.11} & \mbox{73.97\,$\pm$\,1.17} \\
-MultiRocket & \mbox{70.10\,$\pm$\,2.13} & \mbox{69.55\,$\pm$\,2.82} & \mbox{69.35\,$\pm$\,2.39} \\
-\hline\multicolumn{4}{c}{\textit{\texttt{severity4}}} \\\hline
-InceptionTime & \mbox{61.00\,$\pm$\,1.32} & \mbox{\textbf{55.62}\,$\pm$\,2.94} & \mbox{52.96\,$\pm$\,2.15} \\
-ResNet & \mbox{65.18\,$\pm$\,5.35} & \mbox{50.41\,$\pm$\,5.44} & \mbox{51.15\,$\pm$\,5.71} \\
-LSTM-FCN & \mbox{66.60\,$\pm$\,1.72} & \mbox{52.38\,$\pm$\,2.12} & \mbox{\textbf{53.23}\,$\pm$\,1.94} \\
-Rand. Forest & \mbox{67.36\,$\pm$\,0.17} & \mbox{43.49\,$\pm$\,2.18} & \mbox{45.07\,$\pm$\,2.59} \\
-XGBoost & \mbox{\textbf{70.45}\,$\pm$\,0.74} & \mbox{47.17\,$\pm$\,2.02} & \mbox{49.67\,$\pm$\,2.17} \\
-MultiRocket & \mbox{58.41\,$\pm$\,3.34} & \mbox{44.92\,$\pm$\,3.46} & \mbox{44.28\,$\pm$\,2.52} \\
-\hline\end{tabular}
-\par\smallskip\begin{minipage}{\columnwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Bold: highest mean for each metric within a task; it does not indicate statistical significance.\end{minipage}
-\end{table}
-
-\subsection{Cross-Domain Transfer Without Adaptation}
-\label{sec:cross_domain}
-
-Table~\ref{tab:domain_adaptation_anomaly2} shows that source-only \texttt{fdia2} transfer falls near chance balanced accuracy for ACIM-to-PMSM transfer, while the reverse direction falls below chance for motor sensing and reaches 56.00\% for PCC sensing. Thus, good in-domain detection does not establish that a detector can be deployed on the other motor without target-domain calibration.
-
-% BEGIN AUTHOR-REMOVED SOURCE-ONLY TABLE (source retained)
-% \begin{table}[t]
-% \centering
-% \footnotesize
-% \caption{Source-only \texttt{fdia2} transfer without target adaptation (\%).}
-% \label{tab:cross_domain_source_only}
-% \renewcommand{\arraystretch}{1.15}
-% \setlength{\tabcolsep}{2.2pt}
-% \begin{tabular}{@{}lccc@{}}
-% \hline
-% Direction & Accuracy & BA & Macro F1 \\\hline
-% \hline\multicolumn{4}{c}{\textit{MOTOR stream}} \\\hline
-% ACIM $\to$ PMSM & \mbox{55.21\,$\pm$\,1.14} & \mbox{50.60\,$\pm$\,0.73} & \mbox{37.71\,$\pm$\,2.37} \\
-% PMSM $\to$ ACIM & \mbox{36.22\,$\pm$\,4.23} & \mbox{36.08\,$\pm$\,4.11} & \mbox{33.89\,$\pm$\,4.62} \\
-% \hline\multicolumn{4}{c}{\textit{PCC stream}} \\\hline
-% ACIM $\to$ PMSM & \mbox{55.88\,$\pm$\,0.64} & \mbox{51.58\,$\pm$\,1.52} & \mbox{41.13\,$\pm$\,5.84} \\
-% PMSM $\to$ ACIM & \mbox{51.94\,$\pm$\,6.54} & \mbox{56.00\,$\pm$\,5.69} & \mbox{43.62\,$\pm$\,11.38} \\
-% \hline\end{tabular}
-% \par\smallskip\begin{minipage}{\columnwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Directions are different target-domain tests, so no best direction is highlighted.\end{minipage}
-% \end{table}
-% END AUTHOR-REMOVED SOURCE-ONLY TABLE
-
-
-\subsection{Domain Adaptation Results: 1/5/10/20\%}
-\label{sec:adaptation_results}
-
-Table~\ref{tab:domain_adaptation_anomaly2} shows improved performance at the 20\% budget in all settings. However, PCC ACIM-to-PMSM transfer reaches only 56.73\% balanced accuracy, showing that additional labels within the tested budgets do not fully overcome this domain shift.
-With only the nominal 1\% budget, PMSM-to-ACIM balanced accuracy rises from 36.08\% to 60.43\% for motor sensing and from 56.00\% to 77.62\% for PCC sensing, gains of 24.35 and 21.62 percentage points.
-
-Overall, the adaptation results show that few-shot target-domain fine-tuning can improve transfer performance, but the gains are strongly direction dependent and are much larger in the PMSM $\rightarrow$ ACIM direction. This asymmetry indicates that cross-motor FDIA adaptation cannot be treated as a symmetric transfer problem; in practice, the pretraining motor domain materially affects PCC deployment performance.
-
-
-
-\begin{table*}[t]
-\centering
-\footnotesize
-\caption{Few-shot \texttt{fdia2} adaptation by labeled target-domain fine-tuning: balanced accuracy (\%).}
-\label{tab:domain_adaptation_anomaly2}
-\renewcommand{\arraystretch}{1.15}
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}lccccc@{}}
-\hline
-Direction & Source only & 1\% & 5\% & 10\% & 20\% \\\hline
-\hline\multicolumn{6}{c}{\textit{MOTOR stream}} \\\hline
-ACIM $\to$ PMSM & \mbox{50.60\,$\pm$\,0.73} & \mbox{50.18\,$\pm$\,0.35} & \mbox{63.37\,$\pm$\,11.60} & \mbox{71.13\,$\pm$\,2.95} & \mbox{\textbf{83.62}\,$\pm$\,10.91} \\
-PMSM $\to$ ACIM & \mbox{36.08\,$\pm$\,4.11} & \mbox{60.43\,$\pm$\,14.15} & \mbox{83.79\,$\pm$\,3.82} & \mbox{93.88\,$\pm$\,1.45} & \mbox{\textbf{95.80}\,$\pm$\,3.04} \\
-\hline\multicolumn{6}{c}{\textit{PCC stream}} \\\hline
-ACIM $\to$ PMSM & \mbox{51.58\,$\pm$\,1.52} & \mbox{52.16\,$\pm$\,2.73} & \mbox{53.72\,$\pm$\,0.51} & \mbox{54.40\,$\pm$\,0.80} & \mbox{\textbf{56.73}\,$\pm$\,1.96} \\
-PMSM $\to$ ACIM & \mbox{56.00\,$\pm$\,5.69} & \mbox{77.62\,$\pm$\,9.40} & \mbox{84.65\,$\pm$\,3.13} & \mbox{88.61\,$\pm$\,3.43} & \mbox{\textbf{91.50}\,$\pm$\,1.07} \\
-\hline\end{tabular}
-\par\smallskip\begin{minipage}{\textwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Bold: highest observed mean within each direction and stream; no test-based configuration selection. Budgets refer to the target episode-group pool.\end{minipage}
-\end{table*}
-
-\subsection{Error Analysis: Confusion Matrices and FP/FN Behavior}
-\label{sec:error_analysis}
-
-Fig.~\ref{fig:main_confusion_matrices} compares the in-domain confusion matrices for \texttt{fdia2} and \texttt{fdia3}. For \texttt{fdia2}, motor-side sensing yields a strongly diagonal confusion matrix for attack windows, with pooled false-positive (FP) and false-negative (FN) rates of 20.9\% and 2.3\%, respectively. PCC sensing yields 14.7\% false positives and 24.6\% false negatives, showing fewer false alarms but more missed attacks. For \texttt{fdia3}, the PCC model labels 37.3\% of PMSM attack windows as normal, compared with 9.7\% for ACIM attacks; fewer than 3\% of either motor\textquotesingle s attack windows are assigned to the other motor. The main attack-related error is therefore a missed alarm, particularly for PMSM, rather than confusion over which motor is attacked. For \texttt{severity4} in Fig.~\ref{fig:severity_detection_decisions}(a), (b), PCC errors include both normal/attack confusion and confusion among the nonzero bias classes, indicating that PCC measurements retain coarse attack information but blur finer severity distinctions.
-
-Fig.~\ref{fig:pcc_detectability_bias_threshold} examines PCC \texttt{fdia2} sensitivity when probability thresholds are selected separately within each holdout to satisfy 1\%, 5\%, or 10\% normal-window false-positive budgets on validation data. At the 5\% budget, mean test false-positive rate falls from 14.82\% at the default 0.5 threshold to 5.29\%, while attack-window recall falls from 75.39\% to 66.75\%; attack-event recall remains 96.94\%. An event is detected when at least one window during the attack raises an alarm. Low-bias PMSM attacks are particularly difficult: window recall is 9.4\%, although 79.2\% of events contain an alarm. Thus, high event recall can coexist with intermittent detection, and stricter false-alarm control reduces sensitivity to weak attacks.
+Fig.~\ref{fig:pcc_detectability_bias_threshold} examines PCC \texttt{fdia2} sensitivity when probability thresholds are selected separately within each holdout to satisfy 1\%, 5\%, or 10\% normal-window false-positive budgets on validation data. At the 5\% budget, mean test false-positive rate falls from 14.82\% at the default 0.5 threshold to 5.29\%, while attack-window recall falls from 75.39\% to 66.75\%; attack-event recall remains 96.94\%. An event is detected when at least one window during the attack raises an alarm. At low severity, PMSM attacks are harder to detect than ACIM attacks: window recall is 9.4\% versus 48.1\%, and event recall is 79.2\% versus 88.9\%. Thus, high event recall can coexist with intermittent detection, and stricter false-alarm control reduces sensitivity to weak attacks.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figs_revised/pcc_detectability_bias_threshold.pdf}
-\caption{PCC \texttt{fdia2} detectability: (a) test operating points for validation-selected thresholds, with mean recall and sample SD across three holdouts; squares mark the default threshold and stars the 5\% validation false-positive budget; (b) window and event recall by maximum injected-bias class at the 5\% budget. In (b), repeated predictions for each physical episode are averaged before averaging episodes within a class.}
+\caption{PCC \texttt{fdia2} detectability: (a) test operating points for validation-selected thresholds, with mean recall and sample SD across three holdouts; squares mark the default threshold and stars the 5\% validation false-positive budget; (b) window and event recall by severity level at the 5\% budget. In (b), repeated predictions for each physical episode are averaged before averaging episodes within a class.}
 \label{fig:pcc_detectability_bias_threshold}
 \end{figure}
 
-Fig.~\ref{fig:case1_30_motor_pcc_detection_examples} shows a representative held-out ACIM sequence. The motor-side detector follows most normal/attack transitions, whereas intermittent misses and false alarms near the first low-bias attack illustrate the PCC detector\textquotesingle s difficulty in sustained monitoring. Root-mean-square (RMS) traces use 500-sample frames at stride 25, and predictions are placed at window ends. Green curves show attack probability, red curves show predicted labels, and dashed gray curves show true labels; the dotted threshold is 0.5.
+Fig.~\ref{fig:case1_30_motor_pcc_detection_examples} shows a representative held-out ACIM sequence. The motor-side detector follows most normal/attack transitions, whereas intermittent misses and false alarms near the first low-severity attack illustrate the PCC detector\textquotesingle s difficulty in sustained monitoring. Root-mean-square (RMS) traces use 500-sample frames at stride 25, and predictions are placed at window ends. Green curves show attack probability, red curves show predicted labels, and dashed gray curves show true labels; the dotted threshold is 0.5.
 
 \begin{figure}[t]
 \centering
@@ -1003,6 +910,97 @@ Fig.~\ref{fig:case1_30_motor_pcc_detection_examples} shows a representative held
 \label{fig:case1_30_motor_pcc_detection_examples}
 \end{figure}
 
+\subsection{Comparison with Deep and Classical ML Baselines}
+\label{sec:model_comparison}
+
+To benchmark the proposed LF/HF Inception-based model, representative deep-learning and classical machine-learning (ML) baselines were evaluated on the PCC-based \texttt{fdia2} and \texttt{severity4} tasks, which were the most challenging in-domain settings. The baselines include ResNet, LSTM-FCN, Random Forest, XGBoost, and MultiRocket~\cite{tan2022multirocket}, while the proposed model uses the final stream-specific InceptionTime configuration selected by validation-based hyperparameter search. All methods use the same recording partitions and feature inputs; search budgets differ between model families. As shown in Table~\ref{tab:model_comparison_hard_tasks}, the proposed model achieved the highest mean accuracy, balanced accuracy, and F1 score among the evaluated baselines for PCC binary detection, and the highest mean balanced accuracy for PCC severity assessment. For \texttt{severity4}, XGBoost achieved higher accuracy and LSTM-FCN slightly higher macro F1. The proposed model therefore improves average class recall for PCC severity assessment, while the preferred model depends on the evaluation metric.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{PCC baseline comparison on \texttt{fdia2} and \texttt{severity4} (\%).}
+\label{tab:model_comparison_hard_tasks}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lccc@{}}
+\hline
+Method & Accuracy & BA & Macro F1 \\\hline
+\hline\multicolumn{4}{c}{\textit{\texttt{fdia2}}} \\\hline
+InceptionTime & \mbox{\textbf{80.78}\,$\pm$\,2.95} & \mbox{\textbf{80.29}\,$\pm$\,3.03} & \mbox{\textbf{80.42}\,$\pm$\,2.96} \\
+ResNet & \mbox{73.91\,$\pm$\,5.78} & \mbox{73.99\,$\pm$\,5.33} & \mbox{73.76\,$\pm$\,5.66} \\
+LSTM-FCN & \mbox{72.57\,$\pm$\,4.89} & \mbox{72.52\,$\pm$\,4.31} & \mbox{72.35\,$\pm$\,4.66} \\
+Rand. Forest & \mbox{70.43\,$\pm$\,1.00} & \mbox{68.69\,$\pm$\,0.74} & \mbox{68.45\,$\pm$\,0.85} \\
+XGBoost & \mbox{75.37\,$\pm$\,0.81} & \mbox{73.84\,$\pm$\,1.11} & \mbox{73.97\,$\pm$\,1.17} \\
+MultiRocket & \mbox{70.10\,$\pm$\,2.13} & \mbox{69.55\,$\pm$\,2.82} & \mbox{69.35\,$\pm$\,2.39} \\
+\hline\multicolumn{4}{c}{\textit{\texttt{severity4}}} \\\hline
+InceptionTime & \mbox{61.00\,$\pm$\,1.32} & \mbox{\textbf{55.62}\,$\pm$\,2.94} & \mbox{52.96\,$\pm$\,2.15} \\
+ResNet & \mbox{65.18\,$\pm$\,5.35} & \mbox{50.41\,$\pm$\,5.44} & \mbox{51.15\,$\pm$\,5.71} \\
+LSTM-FCN & \mbox{66.60\,$\pm$\,1.72} & \mbox{52.38\,$\pm$\,2.12} & \mbox{\textbf{53.23}\,$\pm$\,1.94} \\
+Rand. Forest & \mbox{67.36\,$\pm$\,0.17} & \mbox{43.49\,$\pm$\,2.18} & \mbox{45.07\,$\pm$\,2.59} \\
+XGBoost & \mbox{\textbf{70.45}\,$\pm$\,0.74} & \mbox{47.17\,$\pm$\,2.02} & \mbox{49.67\,$\pm$\,2.17} \\
+MultiRocket & \mbox{58.41\,$\pm$\,3.34} & \mbox{44.92\,$\pm$\,3.46} & \mbox{44.28\,$\pm$\,2.52} \\
+\hline\end{tabular}
+\par\smallskip\begin{minipage}{\columnwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Bold: highest mean for each metric within a task; it does not indicate statistical significance.\end{minipage}
+\end{table}
+
+\subsection{Cross-Domain Transfer Without Adaptation}
+\label{sec:cross_domain}
+
+Table~\ref{tab:domain_adaptation_anomaly2} shows that source-only \texttt{fdia2} transfer falls near chance balanced accuracy for ACIM-to-PMSM transfer, while the reverse direction falls below chance for motor sensing and reaches 56.00\% for PCC sensing. Thus, good in-domain detection does not establish that a detector can be deployed on the other motor without target-domain calibration.
+
+% BEGIN AUTHOR-REMOVED SOURCE-ONLY TABLE (source retained)
+% \begin{table}[t]
+% \centering
+% \footnotesize
+% \caption{Source-only \texttt{fdia2} transfer without target adaptation (\%).}
+% \label{tab:cross_domain_source_only}
+% \renewcommand{\arraystretch}{1.15}
+% \setlength{\tabcolsep}{2.2pt}
+% \begin{tabular}{@{}lccc@{}}
+% \hline
+% Direction & Accuracy & BA & Macro F1 \\\hline
+% \hline\multicolumn{4}{c}{\textit{MOTOR stream}} \\\hline
+% ACIM $\to$ PMSM & \mbox{55.21\,$\pm$\,1.14} & \mbox{50.60\,$\pm$\,0.73} & \mbox{37.71\,$\pm$\,2.37} \\
+% PMSM $\to$ ACIM & \mbox{36.22\,$\pm$\,4.23} & \mbox{36.08\,$\pm$\,4.11} & \mbox{33.89\,$\pm$\,4.62} \\
+% \hline\multicolumn{4}{c}{\textit{PCC stream}} \\\hline
+% ACIM $\to$ PMSM & \mbox{55.88\,$\pm$\,0.64} & \mbox{51.58\,$\pm$\,1.52} & \mbox{41.13\,$\pm$\,5.84} \\
+% PMSM $\to$ ACIM & \mbox{51.94\,$\pm$\,6.54} & \mbox{56.00\,$\pm$\,5.69} & \mbox{43.62\,$\pm$\,11.38} \\
+% \hline\end{tabular}
+% \par\smallskip\begin{minipage}{\columnwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Directions are different target-domain tests, so no best direction is highlighted.\end{minipage}
+% \end{table}
+% END AUTHOR-REMOVED SOURCE-ONLY TABLE
+
+
+\subsection{Domain Adaptation Results: 1/5/10/20\%}
+\label{sec:adaptation_results}
+
+Table~\ref{tab:domain_adaptation_anomaly2} shows improved performance at the 20\% budget in all settings. However, PCC ACIM-to-PMSM transfer reaches only 56.73\% balanced accuracy, showing that additional labels within the tested budgets do not fully overcome this domain shift.
+With only the nominal 1\% budget, PMSM-to-ACIM balanced accuracy rises from 36.08\% to 60.43\% for motor sensing and from 56.00\% to 77.62\% for PCC sensing, gains of 24.35 and 21.62 percentage points.
+
+Overall, the adaptation results show that few-shot target-domain fine-tuning can improve transfer performance, but the gains are strongly direction dependent and are much larger in the PMSM $\rightarrow$ ACIM direction. This asymmetry indicates that cross-motor FDIA adaptation cannot be treated as a symmetric transfer problem; in practice, the pretraining motor domain materially affects PCC deployment performance.
+
+
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Few-shot \texttt{fdia2} adaptation by labeled target-domain fine-tuning: balanced accuracy (\%).}
+\label{tab:domain_adaptation_anomaly2}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lccccc@{}}
+\hline
+Direction & Source only & 1\% & 5\% & 10\% & 20\% \\\hline
+\hline\multicolumn{6}{c}{\textit{MOTOR stream}} \\\hline
+ACIM $\to$ PMSM & \mbox{50.60\,$\pm$\,0.73} & \mbox{50.18\,$\pm$\,0.35} & \mbox{63.37\,$\pm$\,11.60} & \mbox{71.13\,$\pm$\,2.95} & \mbox{\textbf{83.62}\,$\pm$\,10.91} \\
+PMSM $\to$ ACIM & \mbox{36.08\,$\pm$\,4.11} & \mbox{60.43\,$\pm$\,14.15} & \mbox{83.79\,$\pm$\,3.82} & \mbox{93.88\,$\pm$\,1.45} & \mbox{\textbf{95.80}\,$\pm$\,3.04} \\
+\hline\multicolumn{6}{c}{\textit{PCC stream}} \\\hline
+ACIM $\to$ PMSM & \mbox{51.58\,$\pm$\,1.52} & \mbox{52.16\,$\pm$\,2.73} & \mbox{53.72\,$\pm$\,0.51} & \mbox{54.40\,$\pm$\,0.80} & \mbox{\textbf{56.73}\,$\pm$\,1.96} \\
+PMSM $\to$ ACIM & \mbox{56.00\,$\pm$\,5.69} & \mbox{77.62\,$\pm$\,9.40} & \mbox{84.65\,$\pm$\,3.13} & \mbox{88.61\,$\pm$\,3.43} & \mbox{\textbf{91.50}\,$\pm$\,1.07} \\
+\hline\end{tabular}
+\par\smallskip\begin{minipage}{\textwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Bold: highest observed mean within each direction and stream; no test-based configuration selection. Budgets refer to the target episode-group pool.\end{minipage}
+\end{table*}
+
 \section{LATENCY AND REDUCED-FEATURE INFERENCE ANALYSIS}
 \label{sec:realtime}
 
@@ -1013,7 +1011,7 @@ Practical PCC monitoring requires low latency and stable online throughput. This
 
 Runtime was benchmarked on an Intel Core Ultra 9 285K CPU and NVIDIA RTX 5090 GPU using the selected seed-1234 LF/HF-Inception binary pipelines. The benchmark was split into three stages: (i) LF/HF feature extraction from one 2{,}000-sample raw window, (ii) normalization, host-to-device transfer, and model inference on the resulting feature tensor, and (iii) end-to-end per-window execution. Each variant used 10 warm-up runs and 50 timed repetitions, with randomized variant order. Processing starts from an available measurement window; acquisition and disk I/O are excluded.
 
-Table~\ref{tab:runtime_latency} shows that feature extraction dominates processing time. Reducing feature-computation cost therefore offers greater scope for lowering latency than further reducing network-inference time.
+Table~\ref{tab:runtime_latency} shows that feature extraction dominates processing time. Implementing feature extraction on the data-acquisition device or a dedicated edge accelerator could reduce host processing load and allow computation during acquisition. Any end-to-end latency reduction must be verified on the target hardware.
 
 \begin{table}[t]
 \centering
@@ -1145,7 +1143,7 @@ Second, the domain-adaptation analysis is based on supervised few-shot fine-tuni
 
 Third, the deployment analysis was performed using a GPU-assisted software implementation and focused mainly on the binary FDIA detection task; embedded implementation and task-specific optimization for severity assessment remain future work.
 
-Finally, PCC severity classification and false alarms remain limitations; stricter thresholds also reduce low-bias PMSM detection. Some severity baselines achieved higher accuracy or macro F1; the proposed model's severity advantage is in mean balanced accuracy, not universal model dominance.
+Finally, PCC severity classification and false alarms remain limitations; stricter thresholds also reduce low-severity PMSM detection. Some severity baselines achieved higher accuracy or macro F1; the proposed model's severity advantage is in mean balanced accuracy, not universal model dominance.
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -1319,7 +1317,7 @@ Table~\ref{tab:app_extracted_features} summarizes the extracted features used in
 % BEGIN AUTHOR-REQUESTED COMMENTED APPENDIX: Severity-Conditioned Attack Detection
 % \subsection{Severity-Conditioned Attack Detection}
 % \label{app:severity_detection}
-% Table~\ref{tab:severity_detection_recall} separates correct bias-bin classification from detecting any attack. For confusion matrix $C$, severity-conditioned attack recall is
+% Table~\ref{tab:severity_detection_recall} separates correct severity classification from detecting any attack. For confusion matrix $C$, severity-conditioned attack recall is
 % \begin{equation}
 % R_{\mathrm{attack}|k}=\frac{\sum_{j=1}^{3}C_{kj}}{\sum_{j=0}^{3}C_{kj}},\qquad k\in\{1,2,3\},
 % \label{eq:severity_conditioned_detection}
@@ -1335,7 +1333,7 @@ Table~\ref{tab:app_extracted_features} summarizes the extracted features used in
 % \setlength{\tabcolsep}{2.2pt}
 % \begin{tabular}{@{}lccc@{}}
 % \hline
-% True bias & \shortstack{Exact\\recall} & \shortstack{Any-attack\\recall} & \shortstack{Normal false\\alarms} \\\hline
+% True severity & \shortstack{Exact\\recall} & \shortstack{Any-attack\\recall} & \shortstack{Normal false\\alarms} \\\hline
 % \hline\multicolumn{4}{c}{\textit{MOTOR stream}} \\\hline
 % Low & \mbox{89.58\,$\pm$\,2.14} & \mbox{95.58\,$\pm$\,4.15} & \mbox{19.08\,$\pm$\,16.08} \\
 % Medium & \mbox{93.96\,$\pm$\,1.05} & \mbox{99.71\,$\pm$\,0.04} & \mbox{19.08\,$\pm$\,16.08} \\
@@ -1390,7 +1388,7 @@ Table~\ref{tab:app_extracted_features} summarizes the extracted features used in
 % \end{figure*}
 %
 % \section{Auxiliary Injected-Bias Regression}
-% For attack-only regression, the target is $100\|\boldsymbol{\alpha}\|_\infty$, in percentage points of nominal current-feedback bias. A scalar output replaces the classification head; training uses Smooth-L1 loss with transition parameter 0.5 and validation mean absolute error (MAE) for checkpoint selection. Each stream and repeat uses a separate 100-configuration search selected by validation MAE. Motor-side MAE is $0.0141\pm0.0015$ percentage points, with mean $R^2=0.974$; PCC MAE is $0.0962\pm0.0112$ percentage points, with mean $R^2=0.320$. Fig.~\ref{fig:regression_diagnostics} shows prediction distributions at every tested bias level for each repeat. These are estimates of injected amplitude on attacked windows, not measured mechanical impact.
+% For attack-only regression, the target is $100\|\boldsymbol{\alpha}\|_\infty$, in percentage points of nominal current-feedback bias. A scalar output replaces the classification head; training uses Smooth-L1 loss with transition parameter 0.5 and validation mean absolute error (MAE) for checkpoint selection. Each stream and repeat uses a separate 100-configuration search selected by validation MAE. Motor-side MAE is $0.0141\pm0.0015$ percentage points, with mean $R^2=0.974$; PCC MAE is $0.0962\pm0.0112$ percentage points, with mean $R^2=0.320$. Fig.~\ref{fig:regression_diagnostics} shows prediction distributions at every tested injected-bias magnitude for each repeat. These are estimates of injected amplitude on attacked windows, not measured mechanical impact.
 %
 % \begin{figure*}[t]
 % \centering
