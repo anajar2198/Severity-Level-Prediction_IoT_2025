@@ -1143,6 +1143,36 @@ Finally, PCC severity classification and false alarms remain limitations. Some s
 
 This paper experimentally evaluated PCC-based detection of low-severity current-feedback FDIAs in a heterogeneous ACIM/PMSM inverter-fed drive platform. Motor-terminal measurements provided the strongest separability, but PCC measurements supported useful nonintrusive detection despite aggregation, harmonics, and grid-side interactions. In the mixed-domain setting with separate recordings and episodes, the proposed LF/HF-InceptionTime method achieved useful \texttt{fdia2} detection from both sensing locations, while PCC \texttt{severity4} estimates were less reliable and should be interpreted as coarse diagnostics. Cross-motor experiments showed substantial ACIM/PMSM domain shift, making source-only transfer unreliable. Few-shot target-domain fine-tuning improved transfer performance, with much larger gains for PMSM $\rightarrow$ ACIM adaptation than for ACIM $\rightarrow$ PMSM adaptation. A nominal 1\% target-episode budget improved PMSM-to-ACIM PCC balanced accuracy by 21.43 percentage points. Runtime and pruning results further indicate that the PCC pipeline is compatible with the required online processing rate. Overall, the results indicate that PCC-based FDIA monitoring is promising on the tested ACIM/PMSM platform under additive current-feedback attacks.
 
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Extracted features per channel in the proposed LF/HF/TD pipeline.}
+\label{tab:app_extracted_features}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\columnwidth}{l c c X}
+\hline
+Type & No. & \shortstack{Window / Stride\\(samples)} & Features \\
+\hline
+LF & 18 & 500 / 25 &
+$A_1$, $f_1$, $\phi_1$, THD, $H_2/H_1$, $H_3/H_1$, $H_5/H_1$, $H_7/H_1$,
+$\phi_3-\phi_1$, $\phi_5-\phi_1$, sideband energy/ratio,
+$E_{0-120}$, $E_{120-300}$, $E_{300-500}$,
+$df_1/dt$, $dA_1/dt$, $d\mathrm{THD}/dt$ \\
+\hline
+HF & 11 & 250 / 29 &
+$\mathrm{RMS}_{2\text{--}5\,\mathrm{kHz}}$, energy ratio, centroid, bandwidth, flatness, kurtosis,
+peak frequency, peak-to-band, envelope RMS, envelope kurtosis, envelope crest factor \\
+\hline
+TD & 8 & 500 / 25 &
+RMS, standard deviation, crest factor, kurtosis, skewness, peak-to-peak, line length, Teager MAV \\
+\hline
+Total & 37 & -- & LF (18), HF (11), TD (8) \\
+\hline
+\end{tabularx}
+\par\smallskip\raggedright
+THD: total harmonic distortion; MAV: mean absolute value. Subscripts of $E$ give frequency-band limits in hertz.
+\end{table}
 \bibliographystyle{ieeetr}
 \bibliography{ref_revised}
 
@@ -1275,36 +1305,6 @@ This appendix provides the extracted feature definitions.
 
 Table~\ref{tab:app_extracted_features} summarizes the extracted features used in the proposed LF/HF/TD pipeline. Each channel is represented using low-frequency spectral features, high-frequency spectral-envelope features, and time-domain statistical features.
 
-\begin{table}[t]
-\centering
-\scriptsize
-\caption{Extracted features per channel in the proposed LF/HF/TD pipeline.}
-\label{tab:app_extracted_features}
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.08}
-\begin{tabularx}{\columnwidth}{l c c X}
-\hline
-Type & No. & \shortstack{Window / Stride\\(samples)} & Features \\
-\hline
-LF & 18 & 500 / 25 &
-$A_1$, $f_1$, $\phi_1$, THD, $H_2/H_1$, $H_3/H_1$, $H_5/H_1$, $H_7/H_1$,
-$\phi_3-\phi_1$, $\phi_5-\phi_1$, sideband energy/ratio,
-$E_{0-120}$, $E_{120-300}$, $E_{300-500}$,
-$df_1/dt$, $dA_1/dt$, $d\mathrm{THD}/dt$ \\
-\hline
-HF & 11 & 250 / 29 &
-$\mathrm{RMS}_{2\text{--}5\,\mathrm{kHz}}$, energy ratio, centroid, bandwidth, flatness, kurtosis,
-peak frequency, peak-to-band, envelope RMS, envelope kurtosis, envelope crest factor \\
-\hline
-TD & 8 & 500 / 25 &
-RMS, standard deviation, crest factor, kurtosis, skewness, peak-to-peak, line length, Teager MAV \\
-\hline
-Total & 37 & -- & LF (18), HF (11), TD (8) \\
-\hline
-\end{tabularx}
-\par\smallskip\raggedright
-THD: total harmonic distortion; MAV: mean absolute value. Subscripts of $E$ give frequency-band limits in hertz.
-\end{table}
 
 
 % BEGIN AUTHOR-REQUESTED COMMENTED APPENDIX: Severity-Conditioned Attack Detection
