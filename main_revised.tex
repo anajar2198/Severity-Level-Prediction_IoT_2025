@@ -63,7 +63,10 @@ The main contributions of this work are as follows:
 \item \textbf{Computationally efficient PCC monitoring:} This work develops a reduced-feature inference pipeline that selects features using validation-set permutation importance and computes only the selected features and their required intermediate quantities,
 % Previous wording (2: quantify pruning accuracy change):
 % enabling detection with 18 of 74 features at 81.76\% mean balanced accuracy and a 62.63\% processing speedup.
-enabling detection with 18 of 74 features with 0.42\% above the full model, and a 62.63\% processing speedup.
+
+% Previous wording (clarify the unit of the author-shortened accuracy gain):
+% enabling detection with 18 of 74 features with 0.42\% above the full model, and a 62.63\% processing speedup.
+enabling detection with 18 of 74 features at a balanced accuracy 0.42 percentage points above the full model, and a 62.63\% processing speedup.
 \end{itemize}
 
 The remainder of this paper is organized as follows: Section~\ref{sec:relatedWorks} reviews related literature. Section~\ref{sec:system_data} describes the physical system and dataset construction, while Section~\ref{sec:method} details the proposed FDIA detection framework and feature pipeline. Experimental results and cross-domain adaptations are reported in Section~\ref{sec:results}. Section~\ref{sec:realtime} analyzes real-time deployment and latency, followed by a discussion of tradeoffs in Section~\ref{sec:discussion}. Section~\ref{sec:conclusion} concludes the paper.
@@ -390,11 +393,15 @@ Together, these features help make weak PCC FDIA signatures more separable despi
 \label{sec:resnet_model}
 
 The extracted LF/HF/TD tensors were modeled using a one-dimensional residual network (ResNet)~\cite{wang2017resnet} for multivariate time-series classification. The input dimension is $(61,222)$ for the motor stream and $(61,74)$ for the PCC stream. As illustrated in Fig.~\ref{fig:resnet_architecture}, three residual blocks use 64, 128, and 128 filters, respectively. Each block contains sequential convolutions of lengths 8, 5, and 3, with batch normalization, ReLU or ELU activation, and a residual shortcut, followed by global average pooling and a dense output layer. Each task uses a separately trained model with two outputs for \texttt{fdia2}, three for \texttt{fdia3}, and four for \texttt{severity4}. The implementation uses sigmoid output scores normalized to sum to one before classification; the largest score determines the predicted class.
-\agent{this "BN: batch normalization. Activation: ReLU or ELU. Each task is trained separately." can be mentioned in the figure caption. The width of figure is good. just reduce a little bit font and the height of figure. }
+% Addressed new author comment: this "BN: batch normalization. Activation: ReLU or ELU. Each task is trained separately." can be mentioned in the figure caption. The width of figure is good. just reduce a little bit font and the height of figure.
+
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\linewidth]{figs_revised/resnet_architecture_detailed.pdf}
-\caption{ResNet architecture for FDIA detection, severity assessment, and attack localization. Shortcut projections match channel dimensions in the first two blocks; the last block retains an identity shortcut with batch normalization.}
+\includegraphics[width=\linewidth]{figs_revised/resnet_architecture_compact_round2.pdf}
+\caption{ResNet architecture for FDIA detection, severity assessment, and attack localization.
+% Previous wording (move the architecture legend into its caption):
+% Shortcut projections match channel dimensions in the first two blocks; the last block retains an identity shortcut with batch normalization.
+Shortcut projections match channel dimensions in the first two blocks; the last block retains an identity shortcut with batch normalization. BN: batch normalization. Activation: ReLU or ELU. Each task is trained separately.}
 \label{fig:resnet_architecture}
 \end{figure*}
 
@@ -749,7 +756,8 @@ This asymmetry indicates that cross-motor FDIA adaptation cannot be treated as a
 
 
 
-\agent{for this table the new version is not good. make it like the table tab:all_tasks_in_domain which metrics are in two rows for each column. keep previous structure. the motor line and PCC line is much better. }
+% Addressed new author comment: for this table the new version is not good. make it like the table tab:all_tasks_in_domain which metrics are in two rows for each column. keep previous structure. the motor line and PCC line is much better.
+
 % Previous wording (23: single-column adaptation table, unchanged values):
 % \begin{table*}[t]
 % \centering
@@ -770,24 +778,45 @@ This asymmetry indicates that cross-motor FDIA adaptation cannot be treated as a
 % \hline\end{tabular}
 % \par\smallskip\begin{minipage}{\textwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Bold: highest observed mean within each direction and stream; no test-based configuration selection. Budgets refer to the target episode-group pool.\end{minipage}
 % \end{table*}
+
+% Previous wording (restore Motor/PCC row groups with stacked means and SDs):
+% \begin{table}[t]
+% \centering
+% \scriptsize
+% \caption{Few-shot \texttt{fdia2} adaptation by labeled target-domain fine-tuning: balanced accuracy (\%).}
+% \label{tab:domain_adaptation_anomaly2}
+% \renewcommand{\arraystretch}{1.12}
+% \setlength{\tabcolsep}{1.4pt}
+% \begin{tabular}{@{}lcccc@{}}
+% \hline
+% Target labels & \multicolumn{2}{c}{Motor} & \multicolumn{2}{c}{PCC} \\
+%  & AC $\to$ PM & PM $\to$ AC & AC $\to$ PM & PM $\to$ AC \\\hline
+% Source only & \mbox{50.04\,$\pm$\,0.10} & \mbox{49.78\,$\pm$\,0.51} & \mbox{50.90\,$\pm$\,0.84} & \mbox{60.38\,$\pm$\,3.84} \\
+% 1\% & \mbox{51.71\,$\pm$\,1.76} & \mbox{69.83\,$\pm$\,8.37} & \mbox{51.07\,$\pm$\,1.31} & \mbox{74.77\,$\pm$\,10.28} \\
+% 5\% & \mbox{57.16\,$\pm$\,7.84} & \mbox{77.24\,$\pm$\,15.96} & \mbox{56.07\,$\pm$\,3.30} & \mbox{86.51\,$\pm$\,3.27} \\
+% 10\% & \mbox{81.13\,$\pm$\,9.82} & \mbox{\textbf{84.49}\,$\pm$\,6.24} & \mbox{56.18\,$\pm$\,1.13} & \mbox{90.87\,$\pm$\,2.32} \\
+% 20\% & \mbox{\textbf{83.49}\,$\pm$\,5.78} & \mbox{83.23\,$\pm$\,12.75} & \mbox{\textbf{57.87}\,$\pm$\,3.34} & \mbox{\textbf{93.70}\,$\pm$\,0.37} \\
+% \hline\end{tabular}
+% \par\smallskip\begin{minipage}{\columnwidth}\scriptsize AC: ACIM; PM: PMSM. Mean $\pm$ sample SD over three holdouts. Bold: highest observed mean within each direction and stream; no test-based configuration selection. Budgets refer to the target episode-group pool.\end{minipage}
+% \end{table}
 \begin{table}[t]
 \centering
-\scriptsize
+\footnotesize
 \caption{Few-shot \texttt{fdia2} adaptation by labeled target-domain fine-tuning: balanced accuracy (\%).}
 \label{tab:domain_adaptation_anomaly2}
 \renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{1.4pt}
-\begin{tabular}{@{}lcccc@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lccccc@{}}
 \hline
-Target labels & \multicolumn{2}{c}{Motor} & \multicolumn{2}{c}{PCC} \\
- & AC $\to$ PM & PM $\to$ AC & AC $\to$ PM & PM $\to$ AC \\\hline
-Source only & \mbox{50.04\,$\pm$\,0.10} & \mbox{49.78\,$\pm$\,0.51} & \mbox{50.90\,$\pm$\,0.84} & \mbox{60.38\,$\pm$\,3.84} \\
-1\% & \mbox{51.71\,$\pm$\,1.76} & \mbox{69.83\,$\pm$\,8.37} & \mbox{51.07\,$\pm$\,1.31} & \mbox{74.77\,$\pm$\,10.28} \\
-5\% & \mbox{57.16\,$\pm$\,7.84} & \mbox{77.24\,$\pm$\,15.96} & \mbox{56.07\,$\pm$\,3.30} & \mbox{86.51\,$\pm$\,3.27} \\
-10\% & \mbox{81.13\,$\pm$\,9.82} & \mbox{\textbf{84.49}\,$\pm$\,6.24} & \mbox{56.18\,$\pm$\,1.13} & \mbox{90.87\,$\pm$\,2.32} \\
-20\% & \mbox{\textbf{83.49}\,$\pm$\,5.78} & \mbox{83.23\,$\pm$\,12.75} & \mbox{\textbf{57.87}\,$\pm$\,3.34} & \mbox{\textbf{93.70}\,$\pm$\,0.37} \\
+Direction & \shortstack{Source\\only} & 1\% & 5\% & 10\% & 20\% \\\hline
+\hline\multicolumn{6}{c}{\textit{Motor stream}} \\\hline
+ACIM $\to$ PMSM & \shortstack{50.04\\($\pm$0.10)} & \shortstack{51.71\\($\pm$1.76)} & \shortstack{57.16\\($\pm$7.84)} & \shortstack{81.13\\($\pm$9.82)} & \shortstack{\textbf{83.49}\\($\pm$5.78)} \\
+PMSM $\to$ ACIM & \shortstack{49.78\\($\pm$0.51)} & \shortstack{69.83\\($\pm$8.37)} & \shortstack{77.24\\($\pm$15.96)} & \shortstack{\textbf{84.49}\\($\pm$6.24)} & \shortstack{83.23\\($\pm$12.75)} \\
+\hline\multicolumn{6}{c}{\textit{PCC stream}} \\\hline
+ACIM $\to$ PMSM & \shortstack{50.90\\($\pm$0.84)} & \shortstack{51.07\\($\pm$1.31)} & \shortstack{56.07\\($\pm$3.30)} & \shortstack{56.18\\($\pm$1.13)} & \shortstack{\textbf{57.87}\\($\pm$3.34)} \\
+PMSM $\to$ ACIM & \shortstack{60.38\\($\pm$3.84)} & \shortstack{74.77\\($\pm$10.28)} & \shortstack{86.51\\($\pm$3.27)} & \shortstack{90.87\\($\pm$2.32)} & \shortstack{\textbf{93.70}\\($\pm$0.37)} \\
 \hline\end{tabular}
-\par\smallskip\begin{minipage}{\columnwidth}\scriptsize AC: ACIM; PM: PMSM. Mean $\pm$ sample SD over three holdouts. Bold: highest observed mean within each direction and stream; no test-based configuration selection. Budgets refer to the target episode-group pool.\end{minipage}
+\par\smallskip\begin{minipage}{\columnwidth}\scriptsize Cells show mean above ($\pm$ sample SD), over three holdouts. Bold: highest observed mean within each direction and stream; no test-based configuration selection. Budgets refer to the target episode-group pool.\end{minipage}
 \end{table}
 
 \subsection{Generalization to Unseen Operating Conditions}
@@ -819,24 +848,46 @@ Load 3 & \mbox{77.57\,$\pm$\,5.92} & \mbox{66.98\,$\pm$\,0.68} & \mbox{80.43\,$\
 \par\smallskip\begin{minipage}{\columnwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Load ranks 1/2/3 correspond to ACIM brake settings 1/2/3 V and PMSM settings 2/3/4 V; they are not equal calibrated torque levels.\end{minipage}
 \end{table}
 
-\subsection{Motor-Assisted Training for PCC Inference}
-\label{sec:distillation}
-
-
-% Previous wording (25: define teacher and student):
-% A motor-side ResNet teacher was used to train a PCC student on synchronized training windows.
-A ResNet trained on motor-side measurements served as a teacher: its outputs guided a second ResNet trained on synchronized PCC measurements (the student). The student combined the labeled classification loss with a temperature-scaled Kullback--Leibler loss on the teacher outputs; 50 paired architecture and loss settings used weights 0.25/0.5/0.75 and temperatures 1/2/4, with validation-based selection. Only PCC measurements were used at inference.
-% Previous wording (25--26: explain the three comparators):
-% Table~\ref{tab:distillation} compares this student with the independently tuned PCC model and a student trained without teacher outputs using the same selected architecture and training settings.
-Table~\ref{tab:distillation} compares the original, independently tuned PCC reference with two matched PCC models trained with and without teacher outputs. The matched pair uses the same architecture and training settings to isolate the effect of teacher supervision.
-
-Distillation raises \texttt{fdia3} accuracy to 82.34\% and macro F1 to 79.83\%,
-% Previous wording (26: identify teacher-free comparator):
-% but its 77.77\% balanced accuracy is slightly below the matched student's 77.92\%.
-but its 77.77\% balanced accuracy is slightly below the matched model without a teacher (77.92\%). It also does not improve on the tuned \texttt{fdia2} reference. Motor-assisted training therefore offers a limited, metric-dependent benefit and does not replace the primary PCC models.
-
-
-% Previous wording (26: explicit teacher labels, unchanged results):
+% BEGIN AUTHOR-DEFERRED DISTILLATION SECTION (commented out on approval)
+% \subsection{Motor-Assisted Training for PCC Inference}
+% \label{sec:distillation}
+%
+%
+% % Previous wording (25: define teacher and student):
+% % A motor-side ResNet teacher was used to train a PCC student on synchronized training windows.
+% A ResNet trained on motor-side measurements served as a teacher: its outputs guided a second ResNet trained on synchronized PCC measurements (the student). The student combined the labeled classification loss with a temperature-scaled Kullback--Leibler loss on the teacher outputs; 50 paired architecture and loss settings used weights 0.25/0.5/0.75 and temperatures 1/2/4, with validation-based selection. Only PCC measurements were used at inference.
+% % Previous wording (25--26: explain the three comparators):
+% % Table~\ref{tab:distillation} compares this student with the independently tuned PCC model and a student trained without teacher outputs using the same selected architecture and training settings.
+% Table~\ref{tab:distillation} compares the original, independently tuned PCC reference with two matched PCC models trained with and without teacher outputs. The matched pair uses the same architecture and training settings to isolate the effect of teacher supervision.
+%
+% Distillation raises \texttt{fdia3} accuracy to 82.34\% and macro F1 to 79.83\%,
+% % Previous wording (26: identify teacher-free comparator):
+% % but its 77.77\% balanced accuracy is slightly below the matched student's 77.92\%.
+% but its 77.77\% balanced accuracy is slightly below the matched model without a teacher (77.92\%). It also does not improve on the tuned \texttt{fdia2} reference. Motor-assisted training therefore offers a limited, metric-dependent benefit and does not replace the primary PCC models.
+%
+%
+% % Previous wording (26: explicit teacher labels, unchanged results):
+% % \begin{table}[t]
+% % \centering
+% % \footnotesize
+% % \caption{Motor-to-PCC knowledge distillation (\%).}
+% % \label{tab:distillation}
+% % \renewcommand{\arraystretch}{1.12}
+% % \setlength{\tabcolsep}{2.2pt}
+% % \begin{tabular}{@{}lccc@{}}
+% % \hline
+% % Student & Accuracy & BA & Macro F1 \\\hline
+% % \hline\multicolumn{4}{c}{\textit{\texttt{fdia2}}} \\\hline
+% % Tuned PCC & \mbox{82.17\,$\pm$\,2.11} & \mbox{81.34\,$\pm$\,2.05} & \mbox{81.67\,$\pm$\,2.13} \\
+% % Matched PCC & \mbox{79.52\,$\pm$\,4.36} & \mbox{78.87\,$\pm$\,4.17} & \mbox{79.10\,$\pm$\,4.26} \\
+% % Distilled PCC & \mbox{81.45\,$\pm$\,2.86} & \mbox{80.40\,$\pm$\,2.61} & \mbox{80.79\,$\pm$\,2.76} \\
+% % \hline\multicolumn{4}{c}{\textit{\texttt{fdia3}}} \\\hline
+% % Tuned PCC & \mbox{80.07\,$\pm$\,3.78} & \mbox{76.35\,$\pm$\,5.17} & \mbox{77.67\,$\pm$\,4.94} \\
+% % Matched PCC & \mbox{79.01\,$\pm$\,2.56} & \mbox{77.92\,$\pm$\,5.07} & \mbox{77.89\,$\pm$\,3.89} \\
+% % Distilled PCC & \mbox{82.34\,$\pm$\,2.65} & \mbox{77.77\,$\pm$\,2.48} & \mbox{79.83\,$\pm$\,2.74} \\
+% % \hline\end{tabular}
+% % \par\smallskip\begin{minipage}{\columnwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Matched PCC uses the distilled model\textquotesingle s architecture and optimizer settings without teacher supervision. All inference uses PCC inputs only.\end{minipage}
+% % \end{table}
 % \begin{table}[t]
 % \centering
 % \footnotesize
@@ -846,39 +897,20 @@ but its 77.77\% balanced accuracy is slightly below the matched model without a 
 % \setlength{\tabcolsep}{2.2pt}
 % \begin{tabular}{@{}lccc@{}}
 % \hline
-% Student & Accuracy & BA & Macro F1 \\\hline
+% PCC model & Accuracy & BA & Macro F1 \\\hline
 % \hline\multicolumn{4}{c}{\textit{\texttt{fdia2}}} \\\hline
-% Tuned PCC & \mbox{82.17\,$\pm$\,2.11} & \mbox{81.34\,$\pm$\,2.05} & \mbox{81.67\,$\pm$\,2.13} \\
-% Matched PCC & \mbox{79.52\,$\pm$\,4.36} & \mbox{78.87\,$\pm$\,4.17} & \mbox{79.10\,$\pm$\,4.26} \\
-% Distilled PCC & \mbox{81.45\,$\pm$\,2.86} & \mbox{80.40\,$\pm$\,2.61} & \mbox{80.79\,$\pm$\,2.76} \\
+% Original reference & \mbox{82.17\,$\pm$\,2.11} & \mbox{81.34\,$\pm$\,2.05} & \mbox{81.67\,$\pm$\,2.13} \\
+% Without teacher & \mbox{79.52\,$\pm$\,4.36} & \mbox{78.87\,$\pm$\,4.17} & \mbox{79.10\,$\pm$\,4.26} \\
+% With teacher & \mbox{81.45\,$\pm$\,2.86} & \mbox{80.40\,$\pm$\,2.61} & \mbox{80.79\,$\pm$\,2.76} \\
 % \hline\multicolumn{4}{c}{\textit{\texttt{fdia3}}} \\\hline
-% Tuned PCC & \mbox{80.07\,$\pm$\,3.78} & \mbox{76.35\,$\pm$\,5.17} & \mbox{77.67\,$\pm$\,4.94} \\
-% Matched PCC & \mbox{79.01\,$\pm$\,2.56} & \mbox{77.92\,$\pm$\,5.07} & \mbox{77.89\,$\pm$\,3.89} \\
-% Distilled PCC & \mbox{82.34\,$\pm$\,2.65} & \mbox{77.77\,$\pm$\,2.48} & \mbox{79.83\,$\pm$\,2.74} \\
+% Original reference & \mbox{80.07\,$\pm$\,3.78} & \mbox{76.35\,$\pm$\,5.17} & \mbox{77.67\,$\pm$\,4.94} \\
+% Without teacher & \mbox{79.01\,$\pm$\,2.56} & \mbox{77.92\,$\pm$\,5.07} & \mbox{77.89\,$\pm$\,3.89} \\
+% With teacher & \mbox{82.34\,$\pm$\,2.65} & \mbox{77.77\,$\pm$\,2.48} & \mbox{79.83\,$\pm$\,2.74} \\
 % \hline\end{tabular}
-% \par\smallskip\begin{minipage}{\columnwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. Matched PCC uses the distilled model\textquotesingle s architecture and optimizer settings without teacher supervision. All inference uses PCC inputs only.\end{minipage}
+% \par\smallskip\begin{minipage}{\columnwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. The with/without-teacher models share the selected architecture and optimizer settings. All inference uses PCC inputs only.\end{minipage}
 % \end{table}
-\begin{table}[t]
-\centering
-\footnotesize
-\caption{Motor-to-PCC knowledge distillation (\%).}
-\label{tab:distillation}
-\renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{@{}lccc@{}}
-\hline
-PCC model & Accuracy & BA & Macro F1 \\\hline
-\hline\multicolumn{4}{c}{\textit{\texttt{fdia2}}} \\\hline
-Original reference & \mbox{82.17\,$\pm$\,2.11} & \mbox{81.34\,$\pm$\,2.05} & \mbox{81.67\,$\pm$\,2.13} \\
-Without teacher & \mbox{79.52\,$\pm$\,4.36} & \mbox{78.87\,$\pm$\,4.17} & \mbox{79.10\,$\pm$\,4.26} \\
-With teacher & \mbox{81.45\,$\pm$\,2.86} & \mbox{80.40\,$\pm$\,2.61} & \mbox{80.79\,$\pm$\,2.76} \\
-\hline\multicolumn{4}{c}{\textit{\texttt{fdia3}}} \\\hline
-Original reference & \mbox{80.07\,$\pm$\,3.78} & \mbox{76.35\,$\pm$\,5.17} & \mbox{77.67\,$\pm$\,4.94} \\
-Without teacher & \mbox{79.01\,$\pm$\,2.56} & \mbox{77.92\,$\pm$\,5.07} & \mbox{77.89\,$\pm$\,3.89} \\
-With teacher & \mbox{82.34\,$\pm$\,2.65} & \mbox{77.77\,$\pm$\,2.48} & \mbox{79.83\,$\pm$\,2.74} \\
-\hline\end{tabular}
-\par\smallskip\begin{minipage}{\columnwidth}\scriptsize Mean $\pm$ sample SD over three holdouts. The with/without-teacher models share the selected architecture and optimizer settings. All inference uses PCC inputs only.\end{minipage}
-\end{table}
+%
+% END AUTHOR-DEFERRED DISTILLATION SECTION
 
 \section{LATENCY AND REDUCED-FEATURE INFERENCE ANALYSIS}
 \label{sec:realtime}
@@ -888,9 +920,21 @@ Practical PCC monitoring requires low latency and stable online throughput. This
 \subsection{Inference Latency and Throughput on CPU/GPU}
 \label{sec:latency_throughput}
 
-Runtime was benchmarked on an Intel Core Ultra 9 285K CPU and NVIDIA RTX 5090 GPU using the selected seed-1234 LF/HF/TD-ResNet binary pipelines. The benchmark was split into three stages: (i) LF/HF/TD feature extraction from one 2{,}000-sample raw window, (ii) normalization, host-to-device transfer, and model inference on the resulting feature tensor, and (iii) end-to-end per-window execution. Each variant used 10 warm-up runs and 50 timed repetitions, with randomized variant order. Inference used TensorFlow eager execution at batch size one, with device synchronization before stopping the timer. Processing starts from an available measurement window; acquisition and disk I/O are excluded.
+Runtime was benchmarked on an Intel Core Ultra 9 285K CPU and NVIDIA RTX 5090 GPU using the selected seed-1234 LF/HF/TD-ResNet binary pipelines.
+% Previous wording (definitions match the separate runtime columns):
+% The benchmark was split into three stages: (i) LF/HF/TD feature extraction from one 2{,}000-sample raw window, (ii) normalization, host-to-device transfer, and model inference on the resulting feature tensor, and (iii) end-to-end per-window execution.
+Feature extraction, GPU inference on preloaded inputs, host-to-device transfer plus inference, and end-to-end processing were timed separately for one 2{,}000-sample raw window.
+% Previous wording (describe the new timing protocol):
+% Each variant used 10 warm-up runs and 50 timed repetitions, with randomized variant order.
+Each stream used 10 warm-up runs and 50 timed repetitions, with inference-only and complete-pipeline measurements performed in randomized order. Inference used TensorFlow eager execution at batch size one, with device synchronization before stopping the timer.
+% Previous wording (define complete-pipeline timing, throughput, and measurement conditions):
+% Processing starts from an available measurement window; acquisition and disk I/O are excluded.
+Reported latencies are medians; end-to-end timing includes normalization and output retrieval but excludes acquisition and disk I/O. Throughput is the reciprocal of median end-to-end latency. Another process remained resident in GPU memory during this timing run.
 
-Table~\ref{tab:runtime_latency} shows that feature extraction is the largest processing stage, accounting for approximately 62\% of PCC and 83\% of motor-side median total latency. CPU-only median totals are 36.81~ms for PCC and 82.12~ms for motor sensing, so GPU assistance provides only a small reduction in this batch-one implementation. Both GPU-assisted totals are below the 200-ms window interval. Implementing feature extraction on the data-acquisition device or a dedicated edge accelerator could reduce host processing load and allow computation during acquisition. Any end-to-end latency reduction must be verified on the target hardware.
+Table~\ref{tab:runtime_latency} shows that feature extraction is the largest processing stage, accounting for approximately 62\% of PCC and 83\% of motor-side median total latency.
+% Previous wording (distinguish earlier CPU measurements from the new GPU timing run):
+% CPU-only median totals are 36.81~ms for PCC and 82.12~ms for motor sensing, so GPU assistance provides only a small reduction in this batch-one implementation.
+CPU-only median totals from a separate benchmark were 36.81~ms for PCC and 82.12~ms for motor sensing. Both GPU-assisted totals are below the 200-ms window interval. Implementing feature extraction on the data-acquisition device or a dedicated edge accelerator could reduce host processing load and allow computation during acquisition. Any end-to-end latency reduction must be verified on the target hardware.
 
 
 % Previous wording (27: sensing streams as rows, processing stages as columns):
@@ -913,20 +957,39 @@ Table~\ref{tab:runtime_latency} shows that feature extraction is the largest pro
 % \hline\end{tabular}
 % \par\smallskip\begin{minipage}{\columnwidth}\scriptsize Rate is the reciprocal of median total processing time. Stages are timed within each iteration; marginal percentiles need not sum. Acquisition and disk I/O are excluded.\end{minipage}
 % \end{table}
+
+% Previous wording (exact requested six-column runtime layout and new measurements):
+% \begin{table}[t]
+% \centering
+% \scriptsize
+% \caption{GPU-assisted per-window latency and processing rate.}
+% \label{tab:runtime_latency}
+% \renewcommand{\arraystretch}{1.12}
+% \setlength{\tabcolsep}{2pt}
+% \begin{tabular}{@{}lcccc@{}}
+% \hline
+% Stream & \shortstack{Feature\\extract.\\(ms)} & \shortstack{Norm./transfer\\+ inference\\(ms)} & \shortstack{Total\\processing\\(ms)} & \shortstack{Rate\\(windows/s)} \\\hline
+% PCC & 22.45 (24.00) & 13.72 (15.25) & 36.16 (38.96) & 27.66 \\
+% Motor & 66.62 (69.40) & 13.97 (14.74) & 80.69 (83.91) & 12.39 \\
+% \hline\end{tabular}
+% \par\smallskip\begin{minipage}{\columnwidth}\scriptsize Times are medians (95th percentiles). Rate is the reciprocal of median total processing time. Stages are timed within each iteration; marginal percentiles need not sum. Acquisition and disk I/O are excluded.\end{minipage}
+% \end{table}
 \begin{table}[t]
 \centering
 \scriptsize
-\caption{GPU-assisted per-window latency and processing rate.}
+\caption{Measured per-window latency and throughput of the GPU-assisted LF/HF/TD-ResNet pipeline.}
 \label{tab:runtime_latency}
-\renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}lcccc@{}}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l c c c c c@{}}
 \hline
-Stream & \shortstack{Feature\\extract.\\(ms)} & \shortstack{Norm./transfer\\+ inference\\(ms)} & \shortstack{Total\\processing\\(ms)} & \shortstack{Rate\\(windows/s)} \\\hline
-PCC & 22.45 (24.00) & 13.72 (15.25) & 36.16 (38.96) & 27.66 \\
-Motor & 66.62 (69.40) & 13.97 (14.74) & 80.69 (83.91) & 12.39 \\
-\hline\end{tabular}
-\par\smallskip\begin{minipage}{\columnwidth}\scriptsize Times are medians (95th percentiles). Rate is the reciprocal of median total processing time. Stages are timed within each iteration; marginal percentiles need not sum. Acquisition and disk I/O are excluded.\end{minipage}
+Stream & Feature & GPU Inference & GPU Transfer + & End-to-End & Throughput \\
+ & Extraction (ms) & (ms) & Inference (ms) & (ms) & (windows/s) \\
+\hline
+PCC & 22.49 & 11.97 & 13.21 & 36.10 & 27.70 \\
+Motor & 67.17 & 12.05 & 13.54 & 81.05 & 12.34 \\
+\hline
+\end{tabular}
 \end{table}
 
 \subsection{Feature Pruning for Low-Latency Anomaly Detection}
@@ -938,7 +1001,10 @@ Feature pruning was evaluated for the \texttt{fdia2} task to reduce online laten
 
 
 
-Table~\ref{tab:feature_pruning_anomaly2_runtime} shows that selected reduced-feature models retain or improve mean detection performance. For PCC, the top-\(25\%\) subset achieves 81.76\% balanced accuracy with 18 of 74 features, compared with 81.34\% for the full model, suggesting redundancy in the full representation. The gain reflects feature selection and independent retuning. Selective computation reduces extraction time from 22.45~ms to 9.55~ms and total processing time from 36.16~ms to 22.23~ms, corresponding to
+Table~\ref{tab:feature_pruning_anomaly2_runtime} shows that selected reduced-feature models retain or improve mean detection performance. For PCC, the top-\(25\%\) subset achieves 81.76\% balanced accuracy with 18 of 74 features, compared with 81.34\% for the full model, suggesting redundancy in the full representation.
+% Previous wording (retain internally matched pruning timings and speedups):
+% The gain reflects feature selection and independent retuning.
+The gain reflects feature selection and independent retuning. Pruning timings use a separate measurement run with a common full-feature reference for all subsets. Selective computation reduces extraction time from 22.45~ms to 9.55~ms and total processing time from 36.16~ms to 22.23~ms, corresponding to
 % Previous wording (29: report percentage speedup consistently):
 % 62.63\% speedup (38.51\% lower latency).
 62.63\% speedup. The motor-side top-\(25\%\) subset instead loses accuracy, showing that aggressive pruning is not equally effective at both sensing locations.
@@ -950,10 +1016,11 @@ All evaluated subsets reduced feature-extraction time, but the reduction was not
 
 
 
-\agent{this figure is much better. the only thing is that it has a lot of white space on its left. the figure should get whole width of 1 column. }
+% Addressed new author comment: this figure is much better. the only thing is that it has a lot of white space on its left. the figure should get whole width of 1 column.
+
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figs_revised/resnet_feature_importance_compact.pdf}
+\includegraphics[width=\linewidth]{figs_revised/resnet_feature_importance_fullwidth.pdf}
 \caption{Top ten features by validation permutation importance for motor and PCC detection. Error bars show one standard deviation.}
 \label{fig:top10_feature_importance}
 \end{figure}
