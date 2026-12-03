@@ -33,7 +33,7 @@
 
 \begin{abstract}
 False-data-injection attacks on current feedback can compromise the operation of inverter-fed motor drives. In heterogeneous multi-motor systems, installing monitoring sensors at each motor increases instrumentation requirements, while measurements at the shared point of common coupling (PCC) combine responses from different drives. This aggregation makes it difficult to detect small attacks, identify the affected motor, and distinguish severity levels, limiting the use of centralized monitoring.
-This paper addresses these tasks using PCC voltage and current measurements, with motor-terminal currents evaluated separately as a reference. Multiscale electrical features and task-specific ResNet classifiers are validated on a platform containing an alternating current induction motor and a permanent magnet synchronous motor. The evaluation keeps complete recordings and their episodes separate across training, validation, and test sets and examines cross-motor adaptation and selective feature computation.
+This paper addresses these challenges using PCC voltage and current measurements, with motor-terminal currents evaluated separately as a reference. Multiscale electrical features and task-specific ResNet classifiers are validated on a platform containing an alternating current induction motor and a permanent magnet synchronous motor. The evaluation keeps complete recordings and their episodes separate across training, validation, and test sets and examines cross-motor adaptation and selective feature computation.
 PCC measurements achieve mean accuracies of 82.17\% for attack detection and 80.07\% for joint detection and motor localization, supporting monitoring without dedicated motor-terminal sensors. Severity classification remains more challenging, with 75.09\% accuracy and 58.75\% balanced accuracy. Target-domain fine-tuning improves cross-motor transfer, while feature pruning retains 81.76\% balanced detection accuracy with 18 of 74 PCC features and a 62.63\% processing speedup. These results establish the feasibility and current limitations of PCC monitoring on the tested heterogeneous drive platform.
 \end{abstract}
 
@@ -52,23 +52,23 @@ Motivated by these limitations, this work experimentally evaluates FDIA detectio
 \label{sec:pcc_challenges}
 
 From a deployment perspective, motor-terminal measurements provide cleaner machine-specific signatures, whereas PCC measurements are more scalable and nonintrusive. PCC sensing is attractive because it avoids direct motor-terminal instrumentation and is compatible with shared electrical infrastructure~\cite{7271086}. However, PCC currents are affected by converter harmonics, network interactions, and load aggregation. Consequently, PCC attack signatures are weaker and less separable than motor-terminal signatures~\cite{10005067}.
-The problem becomes more difficult in heterogeneous multi-motor settings. ACIM and PMSM systems exhibit different current characteristics even under the same attack framework, which introduces a substantial domain shift between source and target deployments. Consequently, a detector trained on one motor family may generalize poorly to the other unless explicit adaptation is used.
+The problem becomes more complicated in heterogeneous multi-motor settings. ACIM and PMSM systems exhibit different current characteristics even under the same attack framework, which introduces a substantial domain shift between source and target deployments. Consequently, a detector trained on one motor family may generalize poorly to the other unless explicit adaptation is used.
 \subsection{Contributions}
 \label{sec:contributions}
 The main contributions of this work are as follows:
-
+\agent{lets not use language "we" and first person in the paper at all. Whole paper should be third person.}
 \begin{itemize}
 \item \textbf{Nonintrusive FDIA monitoring in heterogeneous motor drives:} We develop and experimentally validate a PCC monitoring framework that combines LF, HF, and TD electrical features with task-specific ResNet classifiers, enabling attack detection, localization to the ACIM or PMSM, and severity assessment without dedicated motor-terminal sensors.
 \item \textbf{Cross-motor adaptation with limited labeled data:} We evaluate a supervised adaptation strategy that fine-tunes a source-trained detector using complete labeled target-domain episodes, enabling a PCC balanced-accuracy gain of 14.39 percentage points for PMSM-to-ACIM transfer with a nominal 1\% target-episode budget.
-\item \textbf{Computationally efficient PCC monitoring:} We develop a reduced-feature inference pipeline that selects features using validation-set permutation importance and computes only the selected features and their required intermediate quantities, enabling detection with 18 of 74 features at 81.76\% mean balanced accuracy and a 62.63\% processing speedup.
+\item \textbf{Computationally efficient PCC monitoring:} We develop a reduced-feature inference pipeline that selects features using validation-set permutation importance and computes only the selected features and their required intermediate quantities, enabling detection with 18 of 74 features at 81.76\% mean balanced accuracy and a 62.63\% processing speedup. \agent{repeat the reduction of increase of accuracy here. the reader better understands it. }
 \end{itemize}
-
+\agent{are next sentence are mentioned and referenced correctly?}
 The remainder of this paper is organized as follows: Section~\ref{sec:relatedWorks} reviews related literature. Section~\ref{sec:system_data} describes the physical system and dataset construction, while Section~\ref{sec:method} details the proposed FDIA detection framework and feature pipeline. Experimental results and cross-domain adaptations are reported in Section~\ref{sec:results}. Section~\ref{sec:realtime} analyzes real-time deployment and latency, followed by a discussion of tradeoffs in Section~\ref{sec:discussion}. Section~\ref{sec:conclusion} concludes the paper.
 
 \section{Related Work}
 \label{sec:relatedWorks}
 
-FDIA detection has been studied extensively in smart grids and broader cyber-physical systems (CPS), but the assumptions in that literature do not transfer cleanly to inverter-fed motor drives. Many grid- and CPS-oriented approaches rely on state estimation, observer-based detection, invariant analysis, adaptive neuro-fuzzy models, or graph-based learning~\cite{7438916,basati2022fdi,nath2022quickest,beg2017fdia,sargolzaei2020fdia,10016905}. These studies demonstrate strong FDIA-detection capability at the system level, but they are generally not designed for drive-level current monitoring or for deployment at a shared PCC.
+FDIA detection has been studied extensively in smart grids and broader cyber-physical systems (CPS), but the assumptions in that literature do not transfer cleanly to inverter-fed motor drives. Many grid- and CPS-oriented approaches rely on state estimation, observer-based detection, invariant analysis, adaptive neuro-fuzzy models, or graph-based learning~\cite{7438916,basati2022fdi,nath2022quickest,beg2017fdia,sargolzaei2020fdia,10016905}. \agent{why it is not 8-13 in the pdf version. I think you need to add a library for correct refrencing method according to IEEE.}These studies demonstrate strong FDIA-detection capability at the system level, but they are generally not designed for drive-level current monitoring or for deployment at a shared PCC.
 
 Motor-drive-specific studies have shown that current signals can support effective FDIA detection in electric-drive systems and that transfer learning can improve performance when labeled data are limited~\cite{Yang2022Fast,Yang2024Enhanced}. Related industrial-IoT monitoring studies have also considered cyber-detection in machine-monitoring settings~\cite{423563247547}. However, these studies mainly rely on motor-terminal sensing, single-motor settings, or closely related operating domains, and therefore provide limited evidence for heterogeneous cross-motor transfer.
 
@@ -81,7 +81,7 @@ The main gap is not FDIA detection in general, which has been widely studied in 
 \section{System and Data}
 
 \label{sec:system_data}
-
+\agent{in this section we have 3 tables and 1 figure. I think how we explain them can be more organized and a little bit shorter. Totally we have 10 pages limit in final version so we should try to be precise and just mention important information. II want it be easy for reader to follow and also we be able to mention tables in order of explanations in text.}
 The experimental platform consists of a heterogeneous two-motor industrial setup including one ACIM branch and one PMSM branch. Both branches are supplied from a common upstream electrical interface, enabling measurements at the PCC in addition to motor-side measurements.
 \subsection{Experimental Platform: ACIM/PMSM and PCC Sensing}
 \label{sec:experimental_platform}
@@ -159,7 +159,7 @@ Cases & Phases & Bias Pattern & Total \\
 \label{sec:data_acquisition}
 
 Electrical measurements were acquired from the testbed using a National Instruments cDAQ-9185 chassis and a custom data-collector interface board. The interface board routed synchronized motor-side and PCC-side analog channels to the acquisition system. Table~\ref{tab:measurement_streams} summarizes the measured signals and channel counts. Three brake-excitation settings were tested for each machine: 1--3~V for the ACIM branch and 2--4~V for the PMSM branch. Because torque was not directly measured, these brake-excitation voltages are used as load-condition labels. All channels were sampled at 10~kHz and stored in TDMS format. For learning-based analysis, each record was segmented into non-overlapping 0.2~s windows containing 2{,}000 samples. To prevent temporal leakage, complete recordings and all their episodes were assigned to separate training, validation, and test sets. Normalization statistics were fitted using training recordings only. The resulting dataset dimensions, input configurations, severity-label distributions, and evaluation protocols are summarized in Table~\ref{tab:evaluation_protocols}. Three seeds (1234, 2234, and 3234) changed the recording assignment and model initialization; recordings can recur across repeats.
-
+\agent{for figure lfhf_motor_pcc_examples can we keep the ratiof pf the figure same and just add 3 TD as well? we can have 10 rows totally. 1 main 3 HF 3 LF 3 TD. the LF:500/25 and HF:250/29 is not need to mention in the figure. totally the free space of figure can be reduced. }
 \begin{figure*}[t]
 \centering
 \begingroup\setlength{\unitlength}{1bp}
@@ -346,12 +346,13 @@ partition within a repeat. $N$: number of windows.
 
 \section{The Proposed Method}
 \label{sec:method}
+\agent{why LF/HF? we have to make it LF/HF/TD in whole paper. we have it in someparts of paper. we need to be consistent. }
+To represent both slow electromechanical behavior and faster attack-induced disturbances, a two-scale LF/HF feature pipeline was applied independently to each measured channel. Separate classifiers use these features for attack detection, motor localization, and severity assessment. 
 
-To represent both slow electromechanical behavior and faster attack-induced disturbances, a two-scale LF/HF feature pipeline was applied independently to each measured channel. Separate classifiers use these features for attack detection, motor localization, and severity assessment.
-
+\agent{where is TD}
 \subsection{LF/HF Feature Extraction Pipeline}
 \label{sec:lfhf_features}
-
+\agent{you are explaining LF and HF. what TD is using? }
 For every sample, a 2{,}000-point outer window was first extracted from the raw 10~kHz recording. Within this outer window, two parallel sliding analyses were performed. The LF branch uses a 500-sample window with a stride of 25 samples, while the HF branch uses a 250-sample window with a stride of 29 samples. The LF and HF settings both produce 61 time steps, enabling concatenation into one temporal feature tensor.
 Fig.~\ref{fig:lfhf_motor_pcc_examples} illustrates representative attack-onset responses and the corresponding LF/HF windows. Signal amplitudes are in recorded acquisition units.
 
@@ -361,9 +362,9 @@ Together, these features help make weak PCC FDIA signatures more separable despi
 
 \subsection{Residual-Network Detection Model}
 \label{sec:resnet_model}
-
+\agent{again not seeing TD}
 The extracted LF/HF tensors were modeled using a one-dimensional residual network (ResNet)~\cite{wang2017resnet} for multivariate time-series classification. The input dimension is $(61,222)$ for the motor stream and $(61,74)$ for the PCC stream. As illustrated in Fig.~\ref{fig:resnet_architecture}, three residual blocks use 64, 128, and 128 filters, respectively. Each block contains sequential convolutions of lengths 8, 5, and 3, with batch normalization, ReLU or ELU activation, and a residual shortcut, followed by global average pooling and a dense output layer. Each task uses a separately trained model with two outputs for \texttt{fdia2}, three for \texttt{fdia3}, and four for \texttt{severity4}. The implementation uses sigmoid output scores normalized to sum to one before classification; the largest score determines the predicted class.
-
+\agent{this resnet flowchart is over simplified. use professional tools that are for illustration of neural networks to show this. also there is a lot of white space in figure and caption. prevent that. we need to save space in the paper. }
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{figs_revised/resnet_architecture.pdf}
@@ -376,6 +377,7 @@ The extracted LF/HF tensors were modeled using a one-dimensional residual networ
 
 The proposed pipeline supports online monitoring from trusted motor-terminal currents or PCC voltage and current measurements. Fig.~\ref{fig:Online-algorithem} illustrates the overall architecture of the proposed monitoring pipeline. In the deployed setting, fixed-length windows of measurement data are acquired from either the motor terminals or the PCC, passed through the LF/HF/TD feature-extraction stage, and then evaluated by the selected learning model to produce anomaly or severity decisions. The measurement, feature-extraction, and inference stages are modular, allowing the same pipeline to operate with motor-side or PCC inputs and supporting feature pruning, reduced-input models, and cross-motor adaptation. The framework provides alarms, severity indicators, and logs for supervisory systems; automatic mitigation is outside the scope. The same architecture is used for binary detection and severity classification, with separate normalization and trained models for motor-side and PCC inputs.
 
+\agent{a lot of free space in the text at the bottom of figure. make it impact. }
 \begin{figure*}[t]
 \centering
 \begingroup
@@ -420,12 +422,12 @@ The proposed pipeline supports online monitoring from trusted motor-terminal cur
 
 \subsection{Training Details and Hyperparameters}
 \label{sec:training_details}
-
+\agent{in this section I feel we are over explaining. we can comment out some text. }
 For the ResNet models, hyperparameter selection was performed separately for \texttt{fdia2} and \texttt{severity4} in the motor and PCC streams using validation-set balanced accuracy. The search varied learning rate ($10^{-4}$, $3\times10^{-4}$, $10^{-3}$, $3\times10^{-3}$, $10^{-2}$), weight decay (0, $10^{-5}$, $10^{-4}$), batch size (32/64/128), hidden activation (ReLU/ELU), and layer bias (enabled/disabled); the residual-block widths and kernel lengths were fixed. Table~\ref{tab:search_top5_combined} summarizes the top-ranked configurations for both sensing streams across all three seeds. The motor--PCC severity gap persists across the leading configurations, indicating that the PCC limitation is not confined to one selected setting.
 
 The same 100 candidate configurations were evaluated for \texttt{fdia2} and \texttt{severity4}, two sensing streams, and three recording partitions, totaling 1,200 training runs. The \texttt{fdia3} selection used the first 50 configurations of the fixed search order per stream and partition; any previously completed candidates beyond this budget were excluded.
-
-Training used Adam and unweighted categorical cross-entropy. Each run used up to 60 epochs, with early stopping after 10 epochs without improvement in the validation criterion. The learning rate was halved after three unimproved epochs, down to $10^{-6}$. The best checkpoint and configuration were selected independently within each recording partition using validation balanced accuracy for \texttt{fdia2} and \texttt{severity4}; ties followed the fixed candidate order. Test results were not used for selection. For \texttt{fdia3}, a separate 50-configuration search maximized F1 averaged within episodes over the normal and attacked-motor classes, subject to at least 95\% validation event-detection and localization recall for each motor. An attack is detected if any attack window raises an alarm; localization additionally requires the correct motor. Among feasible settings, episode F1 is maximized, with lower normal-window FP rate breaking ties. If no setting meets the recall constraint, the highest minimum recall is preferred.
+\agent{we don't need to mention the previous sentence. we are repeating this all the paper. remove it. }
+Training used Adam and unweighted categorical cross-entropy. Each run used up to 60 epochs, with early stopping after 10 epochs without improvement in the validation criterion. The learning rate was halved after three unimproved epochs, down to $10^{-6}$. The best checkpoint and configuration were selected independently within each recording partition using validation balanced accuracy for \texttt{fdia2} and \texttt{severity4}; ties followed the fixed candidate order. Test results were not used for selection. For \texttt{fdia3}, the search maximized F1 averaged within episodes over the normal and attacked-motor classes, subject to at least 95\% validation event-detection and localization recall for each motor. An attack is detected if any attack window raises an alarm; localization additionally requires the correct motor. Among feasible settings, episode F1 is maximized, with lower normal-window FP rate breaking ties. If no setting meets the recall constraint, the highest minimum recall is preferred.
 
 Reported test metrics are mean $\pm$ sample standard deviation over the three holdouts. Precision, recall, and F1 are macro-averaged, and balanced accuracy is the mean class recall. The standard deviations describe variation across recording assignments and model initializations, rather than independent physical replications.
 
@@ -488,20 +490,19 @@ Rank & LR & WD & BS & Act. & Bias & Mean $\pm$ SD \\\hline
 
 Few-shot adaptation was evaluated by training on recordings targeting one motor and testing on recordings targeting the other. Two transfer directions were considered: ACIM $\rightarrow$ PMSM and PMSM $\rightarrow$ ACIM. For each direction, the detector was first trained using labeled source recordings and then evaluated directly on the target recordings. This \emph{source-only} setting quantifies cross-motor domain shift. Six source recordings were used for training and three for validation, with the 50-candidate search selected by source validation balanced accuracy.
 
-For adaptation, the source-trained model was fine-tuned using a small labeled subset of complete target-domain episode groups before testing on separate target recordings. The nominal target adaptation ratios considered in this work were 1\%, 5\%, 10\%, and 20\% of the available target-domain adaptation pool (Table~\ref{tab:evaluation_protocols}); the 1\% budget selects two of 180 groups (1.11\%). Fine-tuning settings (learning rate, weight decay, batch size, epoch count, and frozen layers) were selected from 50 candidates using two or three recording-grouped validation folds within the same labeled target budget. The selected setting was refitted on all budgeted episodes, with source normalization fixed.
+For adaptation, the source-trained model was fine-tuned using a small labeled subset of complete target-domain episode groups before testing on separate target recordings. The nominal target adaptation ratios considered in this work were 1\%, 5\%, 10\%, and 20\% of the available target-domain adaptation pool (Table~\ref{tab:evaluation_protocols}). Fine-tuning settings (learning rate, weight decay, batch size, epoch count, and frozen layers) were selected from 50 candidates using two or three recording-grouped validation folds within the same labeled target budget. The selected setting was refitted on all budgeted episodes, with source normalization fixed.
 The domain-adaptation strategy was implemented as supervised fine-tuning rather than unsupervised feature alignment.
 
 
 
 \section{Experimental Results}
 \label{sec:results}
+This section reports performance of proposed method in different tasks. 
 
-Table~\ref{tab:all_tasks_in_domain} reports mixed-domain in-domain performance with ACIM and PMSM recordings in all splits and no shared recordings or episodes between them.
 \subsection{In-Domain Baselines: Motor vs PCC}
 
 \label{sec:in_domain}
-
-The results show that motor-side sensing provides more discriminative attack signatures than PCC sensing for all three tasks. PCC measurements enable shared monitoring, but the larger performance gap in \texttt{severity4} shows that distinguishing severity levels is more difficult than detecting an attack. PCC severity estimates therefore support coarse diagnostics, while motor-side sensing provides more reliable severity discrimination.
+Table~\ref{tab:all_tasks_in_domain} reports mixed-domain in-domain performance with ACIM and PMSM recordings in all splits and no shared recordings or episodes between them. \agent{"in all splits and no shared recordings or episodes between them." we dont need to repeat this things again. we have explained it before} The results show that motor-side sensing provides more discriminative attack signatures than PCC sensing for all three tasks. PCC measurements enable shared monitoring, but the larger performance gap in \texttt{severity4} shows that distinguishing severity levels is more difficult than detecting an attack. PCC severity estimates therefore support coarse diagnostics, while motor-side sensing provides more reliable severity discrimination.
 
 \begin{table}[t]
 \centering
@@ -536,7 +537,7 @@ Fig.~\ref{fig:main_confusion_matrices} compares the in-domain confusion matrices
 
 For \texttt{severity4} in Fig.~\ref{fig:severity_detection_decisions}(a), (b), PCC errors include both normal/attack confusion and confusion among the attack severity classes, indicating that PCC measurements retain coarse attack information but blur finer severity distinctions.
 
-Exact-severity recall counts attacks assigned to the correct severity class. Severity-conditioned attack recall also counts attacks assigned to another attack severity class. Fig.~\ref{fig:severity_detection_decisions}(c), (d) presents this second view of the PCC severity model: it detects 82.3\% of high-severity attacks, compared with 78.6\% assigned to the exact high-severity class. Thus, an incorrect severity estimate can still provide an attack indication. The same model labels 11.1\% of normal windows as attacks, so this detection benefit must be considered together with false alarms. These decisions come from the four-class model; the separately trained binary detector in Fig.~\ref{fig:main_confusion_matrices}(b) has fewer false alarms.
+Exact-severity recall counts attacks assigned to the correct severity class. Severity-conditioned attack recall also counts attacks assigned to another attack severity class. Fig.~\ref{fig:severity_detection_decisions}(c), (d) presents this second view of the PCC severity model: it detects \agent{ is it not 82.2\% in the confusion? all numbers should be consistent. }82.3\% of high-severity attacks, compared with 78.6\% assigned to the exact high-severity class. \agent{in last sentence it is better to say that 82.2 percent of H attacks are classified in a severity level. }Thus, an incorrect severity estimate can still provide an attack indication. The same model labels 11.1\% of normal windows as attacks, so this detection benefit must be considered together with false alarms. These decisions come from the four-class model; the separately trained binary detector in Fig.~\ref{fig:main_confusion_matrices}(b) has fewer false alarms.
 
 \begin{figure}[t]
 \centering
@@ -544,7 +545,7 @@ Exact-severity recall counts attacks assigned to the correct severity class. Sev
 \caption{Severity assessment: (a), (b) motor and PCC four-class matrices; (c) PCC normal/attack decisions by true severity; (d) collapsed PCC normal/attack matrix. Cells show row percentages pooled over three holdouts. N: normal; L/M/H: low/medium/high severity; A: any attack. Panels (c), (d) derive from the four-class PCC model.}
 \label{fig:severity_detection_decisions}
 \end{figure}
-
+\agent{totally explanations for fig 7 is hard. I hardy understand that. for each figure and table add a sentence on contributions and what it adds. }
 Fig.~\ref{fig:pcc_detectability_bias_threshold} examines PCC \texttt{fdia2} sensitivity when probability thresholds are selected separately within each holdout to satisfy 1\%, 5\%, or 10\% normal-window false-positive budgets on validation data. At the 5\% budget, mean test false-positive rate falls from 9.93\% at the default 0.5 threshold to 5.44\%, while attack-window recall falls from 72.60\% to 68.53\%; attack-event recall remains 95.83\%. An event is detected when at least one window during the attack raises an alarm. At low severity, PMSM attacks are harder to detect than ACIM attacks: window recall is 11.7\% versus 53.4\%, and event recall is 75.0\% versus 91.7\%. Thus, high event recall can coexist with intermittent detection, and stricter false-alarm control reduces sensitivity to weak attacks.
 
 \begin{figure}[t]
@@ -554,8 +555,9 @@ Fig.~\ref{fig:pcc_detectability_bias_threshold} examines PCC \texttt{fdia2} sens
 \label{fig:pcc_detectability_bias_threshold}
 \end{figure}
 
-Fig.~\ref{fig:case1_30_motor_pcc_detection_examples} shows a representative held-out ACIM sequence. The motor-side detector follows most normal/attack transitions, whereas the PCC detector misses the first low-severity attack despite responding to later attacks. Root-mean-square (RMS) traces use 500-sample frames at stride 25, and predictions are placed at window ends. Green curves show attack probability, red curves show predicted labels, and dashed gray curves show true labels; the dotted threshold is 0.5.
-
+Fig.~\ref{fig:case1_30_motor_pcc_detection_examples} shows a representative held-out ACIM sequence. The motor-side detector follows most normal/attack transitions, whereas the PCC detector misses the first low-severity attack despite responding to later attacks. Green curves show attack probability, red curves show predicted labels, and dashed gray curves show true labels; the dotted threshold is 0.5.
+\agent{if we have something in figure caption we dont need to repleat it is the text again. we should prevent duplicate in whole paper. }
+\agent{this figure is good. keep the width same. reduce the height to 2/3. too much free space between top and down. fonts can be smaller to be like text.}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs_revised/resnet_detection_timeline.pdf}
@@ -566,7 +568,7 @@ Fig.~\ref{fig:case1_30_motor_pcc_detection_examples} shows a representative held
 \subsection{Comparison with Deep and Classical ML Baselines}
 \label{sec:model_comparison}
 
-To benchmark the proposed LF/HF ResNet model, representative deep-learning and classical machine-learning (ML) baselines were evaluated on the PCC-based \texttt{fdia2} and \texttt{severity4} tasks, which were the most challenging in-domain settings. The baselines include InceptionTime~\cite{fawaz2020inceptiontime}, LSTM-FCN, Random Forest, XGBoost, and MultiRocket~\cite{tan2022multirocket}. All methods use the same recording partitions and feature inputs; search budgets differ between model families. ResNet, InceptionTime, and LSTM-FCN each use 100 validation-selected configurations per task and holdout. As shown in Table~\ref{tab:model_comparison_hard_tasks}, ResNet achieves the highest mean accuracy, balanced accuracy, and macro F1 on both PCC tasks. The corresponding motor-side neural comparison in Table~\ref{tab:motor_neural_comparison} also favors ResNet for detection and severity. These are mean differences across three holdouts, not evidence of statistical significance or superiority for every downstream task.
+To benchmark the proposed LF/HF ResNet model, representative deep-learning and classical machine-learning (ML) baselines were evaluated on the PCC-based \texttt{fdia2} and \texttt{severity4} tasks, which were the most challenging in-domain settings. The baselines include InceptionTime~\cite{fawaz2020inceptiontime}, LSTM-FCN, Random Forest, XGBoost, and MultiRocket~\cite{tan2022multirocket}. All methods use the same recording partitions and feature inputs. As shown in Table~\ref{tab:model_comparison_hard_tasks}, ResNet achieves the highest mean accuracy, balanced accuracy, and macro F1 on both PCC tasks. The corresponding motor-side neural comparison in Table~\ref{tab:motor_neural_comparison} also favors ResNet for detection and severity. These are mean differences across three holdouts, not evidence of statistical significance or superiority for every downstream task.
 
 \begin{table}[t]
 \centering
@@ -620,7 +622,7 @@ LSTM-FCN & \mbox{89.76\,$\pm$\,6.92} & \mbox{88.96\,$\pm$\,5.13} & \mbox{86.26\,
 
 \subsection{Cross-Domain Transfer Without Adaptation}
 \label{sec:cross_domain}
-
+\agent{this section result is really important. For PCC data, PMSM is more challenging totally. So when model learn it, it can also have better performance when transferred.}
 Table~\ref{tab:domain_adaptation_anomaly2} shows that source-only \texttt{fdia2} transfer falls near chance balanced accuracy for ACIM-to-PMSM transfer, while the reverse direction remains near chance for motor sensing and reaches 60.38\% for PCC sensing. Thus, good in-domain detection does not establish that a detector can be deployed on the other motor without target-domain calibration.
 
 % BEGIN AUTHOR-REMOVED SOURCE-ONLY TABLE (historical InceptionTime source retained; current ResNet values appear in the active adaptation table)
@@ -648,14 +650,14 @@ Table~\ref{tab:domain_adaptation_anomaly2} shows that source-only \texttt{fdia2}
 
 \subsection{Domain Adaptation Results: 1/5/10/20\%}
 \label{sec:adaptation_results}
-
+\agent{the same thing I mentioned in previous comment. learning PMSM gives model a better insight for transferring and with a small portion of training data its performance increases in new domain. }
 Table~\ref{tab:domain_adaptation_anomaly2} shows improved performance at the 20\% budget relative to source-only transfer in all settings. However, PCC ACIM-to-PMSM transfer reaches only 57.87\% balanced accuracy, showing that additional labels within the tested budgets do not fully overcome this domain shift. Gains are not monotonic: motor-side PMSM-to-ACIM performance falls from 84.49\% at 10\% labels to 83.23\% at 20\%.
 With only the nominal 1\% budget, PMSM-to-ACIM balanced accuracy rises from 49.78\% to 69.83\% for motor sensing and from 60.38\% to 74.77\% for PCC sensing, gains of 20.05 and 14.39 percentage points.
 
 Overall, the adaptation results show that few-shot target-domain fine-tuning can improve transfer performance, but the gains are strongly direction dependent at the PCC and are much larger in the PMSM $\rightarrow$ ACIM direction. This asymmetry indicates that cross-motor FDIA adaptation cannot be treated as a symmetric transfer problem; in practice, the pretraining motor domain materially affects PCC deployment performance.
 
 
-
+\agent{make this table fit in single column IEEE format. }
 \begin{table*}[t]
 \centering
 \footnotesize
@@ -681,7 +683,7 @@ PMSM $\to$ ACIM & \mbox{60.38\,$\pm$\,3.84} & \mbox{74.77\,$\pm$\,10.28} & \mbox
 To assess operating-condition dependence, one speed or load setting was excluded from both training and validation. Each test used six recordings at the excluded setting, with eight training and four validation recordings at the remaining settings. A separate 50-configuration search was performed for each task, stream, condition, and holdout. These tests use the existing fixed-condition recordings; they do not represent dynamic speed or load transitions.
 
 Table~\ref{tab:unseen_conditions} shows that performance depends strongly on the excluded condition. At 900 RPM, PCC balanced accuracy falls to 60.87\% for detection and 46.99\% for localization, compared with 81.34\% and 76.35\% in-domain. The larger losses at the lowest speed and highest load show that recording separation alone does not establish robustness to operating conditions absent from training.
-
+\agent{adding this section is adding value to paper or making questions about value of our method?}
 \begin{table}[t]
 \centering
 \scriptsize
@@ -704,10 +706,11 @@ Load 3 & \mbox{77.57\,$\pm$\,5.92} & \mbox{66.98\,$\pm$\,0.68} & \mbox{80.43\,$\
 
 \subsection{Motor-Assisted Training for PCC Inference}
 \label{sec:distillation}
+\agent{explanations in this subsection in not clear. }
 A motor-side ResNet teacher was used to train a PCC student on synchronized training windows. The student combined the labeled classification loss with a temperature-scaled Kullback--Leibler loss on the teacher outputs; 50 paired architecture and loss settings used weights 0.25/0.5/0.75 and temperatures 1/2/4, with validation-based selection. Only PCC measurements were used at inference. Table~\ref{tab:distillation} compares this student with the independently tuned PCC model and a student trained without teacher outputs using the same selected architecture and training settings.
 
 Distillation raises \texttt{fdia3} accuracy to 82.34\% and macro F1 to 79.83\%, but its 77.77\% balanced accuracy is slightly below the matched student's 77.92\%. It also does not improve on the tuned \texttt{fdia2} reference. Motor-assisted training therefore offers a limited, metric-dependent benefit and does not replace the primary PCC models.
-
+\agent I dont get this table. which is with a teacher which is original PCC. what is distilled? 
 \begin{table}[t]
 \centering
 \footnotesize
@@ -741,7 +744,7 @@ Practical PCC monitoring requires low latency and stable online throughput. This
 Runtime was benchmarked on an Intel Core Ultra 9 285K CPU and NVIDIA RTX 5090 GPU using the selected seed-1234 LF/HF-ResNet binary pipelines. The benchmark was split into three stages: (i) LF/HF feature extraction from one 2{,}000-sample raw window, (ii) normalization, host-to-device transfer, and model inference on the resulting feature tensor, and (iii) end-to-end per-window execution. Each variant used 10 warm-up runs and 50 timed repetitions, with randomized variant order. Inference used TensorFlow eager execution at batch size one, with device synchronization before stopping the timer. Processing starts from an available measurement window; acquisition and disk I/O are excluded.
 
 Table~\ref{tab:runtime_latency} shows that feature extraction is the largest processing stage, accounting for approximately 62\% of PCC and 83\% of motor-side median total latency. CPU-only median totals are 36.81~ms for PCC and 82.12~ms for motor sensing, so GPU assistance provides only a small reduction in this batch-one implementation. Both GPU-assisted totals are below the 200-ms window interval. Implementing feature extraction on the data-acquisition device or a dedicated edge accelerator could reduce host processing load and allow computation during acquisition. Any end-to-end latency reduction must be verified on the target hardware.
-
+\agent{we had a better table structure for this table in previous version. why you changed the structure of that? }
 \begin{table}[t]
 \centering
 \footnotesize
@@ -765,16 +768,16 @@ Median & 66.62 & 13.97 & 80.69 & 12.39 \\
 \subsection{Feature Pruning for Low-Latency Anomaly Detection}
 \label{sec:feature_pruning}
 
-Feature pruning was evaluated for the \texttt{fdia2} task to reduce online latency. Features were ranked by permutation importance, defined as the validation balanced-accuracy drop caused by permuting each feature trajectory across windows, averaged over three permutations. Test labels were not used for ranking. Reduced subsets were then formed using global top-\(75\%\), top-\(50\%\), and top-\(25\%\) rankings, as well as per-channel top-15 and top-10 selections. Because the benchmark uses selective LF/HF feature computation, only retained features and their required intermediate quantities are calculated; therefore, the measured extraction latency reflects the computational benefit of pruning. Each reduced subset was tuned independently over 50 configurations using validation balanced accuracy.
+Feature pruning was evaluated for the \texttt{fdia2} task to reduce online latency. Features were ranked by permutation importance, defined as the validation balanced-accuracy drop caused by permuting each feature trajectory across windows, averaged over three permutations. Test labels were not used for ranking. Reduced subsets were then formed using global top-\(75\%\), top-\(50\%\), and top-\(25\%\) rankings, as well as per-channel top-15 and top-10 selections. Because the benchmark uses selective LF/HF feature computation, only retained features and their required intermediate quantities are calculated; therefore, the measured extraction latency reflects the computational benefit of pruning. Each reduced subset was tuned independently over 50 configurations using validation balanced accuracy. \agent{we are repeating the last sentence over and over. we dont need comment out. }
 
 
-Table~\ref{tab:feature_pruning_anomaly2_runtime} shows that selected reduced-feature models retain or improve mean detection performance. For PCC, the top-\(25\%\) subset achieves 81.76\% balanced accuracy with 18 of 74 features, compared with 81.34\% for the full model, suggesting redundancy in the full representation. The gain reflects feature selection and independent retuning. Selective computation reduces extraction time from 22.45~ms to 9.55~ms and total processing time from 36.16~ms to 22.23~ms, corresponding to 62.63\% speedup (38.51\% lower latency). The motor-side top-\(25\%\) subset instead loses accuracy, showing that aggressive pruning is not equally effective at both sensing locations.
+Table~\ref{tab:feature_pruning_anomaly2_runtime} shows that selected reduced-feature models retain or improve mean detection performance. For PCC, the top-\(25\%\) subset achieves 81.76\% balanced accuracy with 18 of 74 features, compared with 81.34\% for the full model, suggesting redundancy in the full representation. The gain reflects feature selection and independent retuning. Selective computation reduces extraction time from 22.45~ms to 9.55~ms and total processing time from 36.16~ms to 22.23~ms, corresponding to 62.63\% speedup (38.51\% lower latency).\agent{what is 38.51 lower latency? why we have two mumber?} The motor-side top-\(25\%\) subset instead loses accuracy, showing that aggressive pruning is not equally effective at both sensing locations.
 
 All evaluated subsets reduced feature-extraction time, but the reduction was not proportional to feature count. This indicates that pruning effectiveness depends not only on feature count, but also on which LF, HF, and TD calculations remain necessary. The feature-importance rankings in Fig.~\ref{fig:top10_feature_importance} further show that the two sensing streams rely on different features: motor-side detection is dominated by current RMS, whereas PCC-side detection places greater emphasis on the current second-harmonic ratio and skewness. Motor channels 1--3/4--6 are ACIM/PMSM currents; PCC channels 1/2 are voltage/current.
 
 
 
-
+\agent{the font in this figure can be smaller. rather than channel you can directly use voltage or current for PCC or PMSM A B C or ACIM ABC that is better. can you reduce the figure height and remove white spaces to save space. }
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs_revised/resnet_feature_importance.pdf}
@@ -813,7 +816,7 @@ Full & 222 & \mbox{92.20\,$\pm$\,6.44} & \mbox{91.71\,$\pm$\,6.99} & 66.62 & 80.
 \subsection{LF/HF/TD Ablation for Binary Anomaly Detection}
 \label{sec:lfhf_ablation}
 
-A complementary LF/HF/TD ablation was performed on the \texttt{fdia2} task to identify which feature groups are most useful for binary anomaly detection in the PCC and motor streams. Each reduced combination used a separate 50-configuration search within each stream and split; the full model retains its 100-configuration search. LF-only and LF+Time perform similarly to the full PCC model, while LF+Time yields the highest mean motor-side performance (Table~\ref{tab:lfhf_ablation_anomaly2}). LF information therefore carries much of the useful PCC discrimination, whereas TD features carry strong motor-side detection information and benefit from complementary LF features. HF-only input gives the lowest mean balanced accuracy in both streams. These ablations assess feature contributions and were not used to select a replacement primary model.
+A complementary LF/HF/TD ablation was performed on the \texttt{fdia2} task to identify which feature groups are most useful for binary anomaly detection in the PCC and motor streams. \agent{again we are repeating. we dont need to mention. comment out next sentecne. }Each reduced combination used a separate 50-configuration search within each stream and split; the full model retains its 100-configuration search. LF-only and LF+Time perform similarly to the full PCC model, while LF+Time yields the highest mean motor-side performance (Table~\ref{tab:lfhf_ablation_anomaly2}). LF information therefore carries much of the useful PCC discrimination, whereas TD features carry strong motor-side detection information and benefit from complementary LF features. HF-only input gives the lowest mean balanced accuracy in both streams. These ablations assess feature contributions and were not used to select a replacement primary model.
 
 \begin{table}[t]
 \centering
@@ -867,7 +870,7 @@ PCC remains the more deployment-oriented option because it avoids direct termina
 \label{sec:limitations}
 
 Several limitations should be noted when interpreting the present results. First, the study considers only two motor families, ACIM and PMSM, under additive current-feedback bias on one experimental platform. The recordings use fixed speed/load settings; dynamic changes and converter topologies were not varied. The three recording holdouts reuse this apparatus and are not independent hardware replications. Localization was evaluated with one attacked branch at a time; simultaneous attacks on both motors were not tested. Because the attacked branch is fixed within each recording, operating-condition cues may also contribute to localization.
-
+\agent{I think we should remove the 2,3  and 4th limitations. }
 Second, the domain-adaptation analysis is based on supervised few-shot fine-tuning with labeled target-domain data. This does not cover cases where target labels are unavailable or delayed.
 
 Third, the deployment analysis was performed using a GPU-assisted software implementation and focused mainly on the binary FDIA detection task; embedded implementation and task-specific optimization for severity assessment remain future work.
