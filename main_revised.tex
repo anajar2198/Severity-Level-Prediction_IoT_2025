@@ -390,7 +390,7 @@ Together, these features help make weak PCC FDIA signatures more separable despi
 \label{sec:resnet_model}
 
 The extracted LF/HF/TD tensors were modeled using a one-dimensional residual network (ResNet)~\cite{wang2017resnet} for multivariate time-series classification. The input dimension is $(61,222)$ for the motor stream and $(61,74)$ for the PCC stream. As illustrated in Fig.~\ref{fig:resnet_architecture}, three residual blocks use 64, 128, and 128 filters, respectively. Each block contains sequential convolutions of lengths 8, 5, and 3, with batch normalization, ReLU or ELU activation, and a residual shortcut, followed by global average pooling and a dense output layer. Each task uses a separately trained model with two outputs for \texttt{fdia2}, three for \texttt{fdia3}, and four for \texttt{severity4}. The implementation uses sigmoid output scores normalized to sum to one before classification; the largest score determines the predicted class.
-
+\agent{this "BN: batch normalization. Activation: ReLU or ELU. Each task is trained separately." can be mentioned in the figure caption. The width of figure is good. just reduce a little bit font and the height of figure. }
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{figs_revised/resnet_architecture_detailed.pdf}
@@ -749,7 +749,7 @@ This asymmetry indicates that cross-motor FDIA adaptation cannot be treated as a
 
 
 
-
+\agent{for this table the new version is not good. make it like the table tab:all_tasks_in_domain which metrics are in two rows for each column. keep previous structure. the motor line and PCC line is much better. }
 % Previous wording (23: single-column adaptation table, unchanged values):
 % \begin{table*}[t]
 % \centering
@@ -950,7 +950,7 @@ All evaluated subsets reduced feature-extraction time, but the reduction was not
 
 
 
-
+\agent{this figure is much better. the only thing is that it has a lot of white space on its left. the figure should get whole width of 1 column. }
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figs_revised/resnet_feature_importance_compact.pdf}
