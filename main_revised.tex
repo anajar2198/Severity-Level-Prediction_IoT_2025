@@ -100,7 +100,7 @@ The dataset contains 540 scheduled attack episodes (270 for each motor), formed 
 \label{sec:attack_labels}
 
 In the testbed, the FDIA is injected into the controller's phase-current feedback path. The PCC and motor-side monitoring sensors are used as trusted measurements to record the physical response of the drive system under attack.
-The monitoring sensors are isolated from the compromised controller feedback path. Thus, PCC sensing represents the nonintrusive monitoring case, while motor-side sensing serves as a performance reference. Replay, denial-of-service, monitoring-sensor attacks, and malicious command manipulation are outside the scope of this study.
+The monitoring sensors are isolated from the compromised controller feedback path. Replay, denial-of-service, monitoring-sensor attacks, and malicious command manipulation are outside the scope of this study.
 
 Let $\mathbf{i}_{abc}(t)=[i_a(t),i_b(t),i_c(t)]^\top$ denote the true three-phase current-feedback vector in the controller's per-unit representation, and let $\tilde{\mathbf{i}}_{abc}(t)$ denote the corrupted current-feedback vector received by the motor controller. During an attack interval, the FDIA is modeled as an additive phase-current bias:
 \begin{equation}
@@ -110,14 +110,13 @@ Let $\mathbf{i}_{abc}(t)=[i_a(t),i_b(t),i_c(t)]^\top$ denote the true three-phas
 \qquad t\in[t_{\mathrm{on}},t_{\mathrm{off}}],
 \label{eq:fdia_model}
 \end{equation}
-Here, \(\boldsymbol{\alpha}=[\alpha_a,\alpha_b,\alpha_c]^\top\) denotes the injected per-unit bias vector, with \(\boldsymbol{\alpha}=\mathbf{0}\) outside the attack interval. The tested nonzero bias magnitudes range from \(0.0005\) to \(0.0050~\mathrm{pu}\), corresponding to \(0.05\%\)--\(0.5\%\) current-feedback bias. These low-severity FDIAs are difficult to detect because their signatures can be masked by normal variation, harmonics, and PCC aggregation. The bias is normalized to the nominal controller current-feedback base. In this study, severity is defined by the injected bias magnitude; physical consequences such as shaft-torque deviation are not used as severity labels. Attack severity is measured by the largest absolute injected phase-current bias,
+Here, \(\boldsymbol{\alpha}=[\alpha_a,\alpha_b,\alpha_c]^\top\) denotes the injected per-unit bias vector, with \(\boldsymbol{\alpha}=\mathbf{0}\) outside the attack interval. The tested nonzero bias magnitudes range from \(0.0005\) to \(0.0050~\mathrm{pu}\), corresponding to \(0.05\%\)--\(0.5\%\) current-feedback bias. The bias is normalized to the nominal controller current-feedback base. In this study, severity is defined by the injected bias magnitude; physical consequences such as shaft-torque deviation are not used as severity labels. Attack severity is measured by the largest absolute injected phase-current bias,
 \(s=\|\boldsymbol{\alpha}\|_\infty\).
 Table~\ref{tab:cyberattack_dataset_structure} summarizes the swept single-phase, equal two-phase, and fixed-plus-swept two-phase FDIA cases.
 
 For binary FDIA detection, each window is labeled as
 $y_{\mathrm{fdia2}}=1$ if $s>0$ and $y_{\mathrm{fdia2}}=0$ otherwise.
-For joint detection and localization (\texttt{fdia3}), labels 0, 1, and 2 denote normal operation (33,054 windows), ACIM attack (13,500), and PMSM attack (13,500), respectively. Only one motor is attacked at a time.
-For four-class severity assessment, the label is defined as
+For joint detection and localization (\texttt{fdia3}), labels 0, 1, and 2 denote normal operation (33,054 windows), ACIM attack (13,500), and PMSM attack (13,500), respectively. For four-class severity assessment, the label is defined as
 \begin{equation}
 y_{\mathrm{severity4}} =
 \begin{cases}
@@ -128,10 +127,7 @@ y_{\mathrm{severity4}} =
 \end{cases}
 \label{eq:severity_bins}
 \end{equation}
-Cases 21--30 have $s=0.0050$ throughout because phase A remains fixed; all belong to the high-severity class. The resulting attack-window counts are 5,400 low, 7,200 medium, and 14,400 high.
-% Addressed author comment 2: is this the best place to mention this table?
-
-Each recording contains 30 consecutive 20-s episodes, with 10~s normal operation followed by 10~s FDIA operation. In total, the dataset contains 33,054 normal and 27,000 attack windows.
+Cases 21--30 have $s=0.0050$ throughout because phase A remains fixed; all belong to the high-severity class. The resulting attack-window counts are 5,400 low, 7,200 medium, and 14,400 high. Each recording contains 30 consecutive 20-s episodes, with 10~s normal operation followed by 10~s FDIA operation. 
 
 \begin{table}[t]
 \centering
@@ -378,14 +374,13 @@ For every sample, a 2{,}000-point outer window was first extracted from the raw 
 % Within this outer window, two parallel sliding analyses were performed.
 Within this outer window, LF, HF, and TD features were computed using sliding frames. The LF and TD branches use a 500-sample window with a stride of 25 samples, while the HF branch uses a 250-sample window with a stride of 29 samples. All three groups produce 61 time steps, enabling concatenation into one temporal feature tensor. Fig.~\ref{fig:lfhf_motor_pcc_examples} illustrates representative attack-transition responses and the corresponding LF/HF/TD features. Signal amplitudes are in recorded acquisition units.
 
-
-In total, 37 features were extracted per channel, including 18 LF spectral features, 11 HF spectral/envelope features, and 8 TD features. The LF branch targets slow electromechanical changes, fundamental-frequency behavior, harmonic distortion, sideband effects, and low-band energy redistribution. The HF branch captures higher-frequency redistribution and envelope-related changes that may appear during small current-feedback FDIAs. The TD features provide complementary sensitivity to amplitude variation, impulsiveness, waveform asymmetry, and short-term signal complexity.
+The LF branch targets slow electromechanical changes, fundamental-frequency behavior, harmonic distortion, sideband effects, and low-band energy redistribution. The HF branch captures higher-frequency redistribution and envelope-related changes that may appear during small current-feedback FDIAs. The TD features provide complementary sensitivity to amplitude variation, impulsiveness, waveform asymmetry, and short-term signal complexity.
 Together, these features help make weak PCC FDIA signatures more separable despite harmonics, grid interaction, and aggregation.
 
 \subsection{Residual-Network Detection Model}
 \label{sec:resnet_model}
 
-The extracted LF/HF/TD tensors were modeled using a one-dimensional ResNet~\cite{wang2017resnet} for multivariate time-series classification. The input dimension is $(61,222)$ for the motor stream and $(61,74)$ for the PCC stream. As illustrated in Fig.~\ref{fig:resnet_architecture}, three residual blocks use 64, 128, and 128 filters, respectively. Each block contains sequential convolutions of lengths 8, 5, and 3, with batch normalization, rectified linear unit (ReLU) or exponential linear unit (ELU) activation, and a residual shortcut, followed by global average pooling and a dense output layer. Each task uses a separately trained model with two outputs for \texttt{fdia2}, three for \texttt{fdia3}, and four for \texttt{severity4}. The implementation uses sigmoid output scores normalized to sum to one before classification; the largest score determines the predicted class.
+The extracted LF/HF/TD tensors were modeled using a one-dimensional ResNet~\cite{wang2017resnet} for multivariate time-series classification.  As illustrated in Fig.~\ref{fig:resnet_architecture}, three residual blocks use 64, 128, and 128 filters, respectively. Each block contains sequential convolutions of lengths 8, 5, and 3, with batch normalization, rectified linear unit (ReLU) or exponential linear unit (ELU) activation, and a residual shortcut, followed by global average pooling and a dense output layer. The implementation uses sigmoid output scores normalized to sum to one before classification; the largest score determines the predicted class.
 % Addressed new author comment: this "BN: batch normalization. Activation: ReLU or ELU. Each task is trained separately." can be mentioned in the figure caption. The width of figure is good. just reduce a little bit font and the height of figure.
 
 \begin{figure*}[t]
@@ -403,7 +398,7 @@ The extracted LF/HF/TD tensors were modeled using a one-dimensional ResNet~\cite
 \subsection{Architecture of Online FDIA Detection and Attack-Severity Estimation}
 \label{sec:AnomalyDetection}
 
-The proposed pipeline supports online monitoring from trusted motor-terminal currents or PCC voltage and current measurements. Fig.~\ref{fig:Online-algorithem} illustrates the overall architecture of the proposed monitoring pipeline. In the deployed setting, fixed-length windows of measurement data are acquired from either the motor terminals or the PCC, passed through the LF/HF/TD feature-extraction stage, and then evaluated by the selected learning model to produce anomaly or severity decisions. The measurement, feature-extraction, and inference stages are modular, allowing the same pipeline to operate with motor-side or PCC inputs and supporting feature pruning, reduced-input models, and cross-motor adaptation. The framework provides alarms, severity indicators, and logs for supervisory systems; automatic mitigation is outside the scope. The same architecture is used for binary detection and severity classification, with separate normalization and trained models for motor-side and PCC inputs.
+The proposed pipeline supports online monitoring from trusted motor-terminal currents or PCC voltage and current measurements. Fig.~\ref{fig:Online-algorithem} illustrates the overall architecture of the proposed monitoring pipeline. The measurement, feature-extraction, and inference stages are modular, allowing the same pipeline to operate with motor-side or PCC inputs and supporting feature pruning, reduced-input models, and cross-motor adaptation. The framework provides alarms, severity indicators, and logs for supervisory systems; automatic mitigation is outside the scope. 
 
 
 
@@ -617,9 +612,7 @@ Rank & LR & WD & BS & Act. & Bias & Mean $\pm$ SD \\\hline
 
 Few-shot adaptation was evaluated by training on recordings targeting one motor and testing on recordings targeting the other. Two transfer directions were considered: ACIM $\rightarrow$ PMSM and PMSM $\rightarrow$ ACIM. For each direction, the detector was first trained using labeled source recordings and then evaluated directly on the target recordings. This \emph{source-only} setting quantifies cross-motor domain shift. Six source recordings were used for training and three for validation, with the 50-candidate search selected by source validation balanced accuracy.
 
-For adaptation, the source-trained model was fine-tuned using a small labeled subset of complete target-domain episode groups before testing on separate target recordings. The nominal target adaptation ratios considered in this work were 1\%, 5\%, 10\%, and 20\% of the available target-domain adaptation pool (Table~\ref{tab:evaluation_protocols}). Fine-tuning settings (learning rate, weight decay, batch size, epoch count, and frozen layers) were selected from 50 candidates using two or three recording-grouped validation folds within the same labeled target budget. The selected setting was refitted on all budgeted episodes, with source normalization fixed.
-The domain-adaptation strategy was implemented as supervised fine-tuning rather than unsupervised feature alignment.
-
+For adaptation, the source-trained model was fine-tuned using a small labeled subset of complete target-domain episode groups before testing on separate target recordings. Fine-tuning settings (learning rate, weight decay, batch size, epoch count, and frozen layers) were selected from 50 candidates using two or three recording-grouped validation folds within the same labeled target budget. The selected setting was refitted on all budgeted episodes, with source normalization fixed.
 
 
 \section{Experimental Results}
@@ -1197,47 +1190,48 @@ PCC remains the more deployment-oriented option because it avoids direct termina
 
 This paper experimentally evaluated PCC-based detection of low-severity current-feedback FDIAs in a heterogeneous ACIM/PMSM inverter-fed drive platform. Motor-terminal measurements provided the strongest separability, but PCC measurements supported useful nonintrusive detection despite aggregation, harmonics, and grid-side interactions. In the mixed-domain setting with separate recordings and episodes, the proposed LF/HF/TD-ResNet method achieved useful \texttt{fdia2} detection from both sensing locations, while PCC \texttt{severity4} estimates were less reliable and should be interpreted as coarse diagnostics. Cross-motor experiments showed substantial ACIM/PMSM domain shift, making source-only transfer unreliable. Few-shot target-domain fine-tuning improved transfer performance, with much larger PCC gains for PMSM $\rightarrow$ ACIM adaptation than for ACIM $\rightarrow$ PMSM adaptation. A nominal 1\% target-episode budget improved PMSM-to-ACIM PCC balanced accuracy by 14.39 percentage points. Runtime and pruning results further indicate that the PCC pipeline is compatible with the required online processing rate. Overall, the results indicate that PCC-based FDIA monitoring is promising on the tested ACIM/PMSM platform under additive current-feedback attacks.
 
-\begin{table}[t]
-\centering
-\scriptsize
-% Previous wording (comment 5: concise caption):
-% \caption{Extracted features per channel in the proposed LF/HF/TD pipeline.}
-\caption{LF/HF/TD features per channel.}
-\label{tab:app_extracted_features}
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.08}
-\begin{tabularx}{\columnwidth}{l c c X}
-\hline
-Type & No. & \shortstack{Window / Stride\\(samples)} & Features \\
-\hline
-LF & 18 & 500 / 25 &
-$A_1$, $f_1$, $\phi_1$, THD, $H_2/H_1$, $H_3/H_1$, $H_5/H_1$, $H_7/H_1$,
-$\phi_3-\phi_1$, $\phi_5-\phi_1$, sideband energy/ratio,
-$E_{0-120}$, $E_{120-300}$, $E_{300-500}$,
-$df_1/dt$, $dA_1/dt$, $d\mathrm{THD}/dt$ \\
-\hline
-HF & 11 & 250 / 29 &
-$\mathrm{RMS}_{2\text{--}5\,\mathrm{kHz}}$, energy ratio, centroid, bandwidth, flatness, kurtosis,
-peak frequency, peak-to-band, envelope RMS, envelope kurtosis, envelope crest factor \\
-\hline
-TD & 8 & 500 / 25 &
-RMS, standard deviation, crest factor, kurtosis, skewness, peak-to-peak, line length, Teager MAV \\
-\hline
-Total & 37 & -- & LF (18), HF (11), TD (8) \\
-\hline
-\end{tabularx}
-\par\smallskip\raggedright
-THD: total harmonic distortion; MAV: mean absolute value. Subscripts of $E$ give frequency-band limits in hertz.
-\end{table}
+% \begin{table}[t]
+% \centering
+% \scriptsize
+% % Previous wording (comment 5: concise caption):
+% % \caption{Extracted features per channel in the proposed LF/HF/TD pipeline.}
+% \caption{LF/HF/TD features per channel.}
+% \label{tab:app_extracted_features}
+% \setlength{\tabcolsep}{3pt}
+% \renewcommand{\arraystretch}{1.08}
+% \begin{tabularx}{\columnwidth}{l c c X}
+% \hline
+% Type & No. & \shortstack{Window / Stride\\(samples)} & Features \\
+% \hline
+% LF & 18 & 500 / 25 &
+% $A_1$, $f_1$, $\phi_1$, THD, $H_2/H_1$, $H_3/H_1$, $H_5/H_1$, $H_7/H_1$,
+% $\phi_3-\phi_1$, $\phi_5-\phi_1$, sideband energy/ratio,
+% $E_{0-120}$, $E_{120-300}$, $E_{300-500}$,
+% $df_1/dt$, $dA_1/dt$, $d\mathrm{THD}/dt$ \\
+% \hline
+% HF & 11 & 250 / 29 &
+% $\mathrm{RMS}_{2\text{--}5\,\mathrm{kHz}}$, energy ratio, centroid, bandwidth, flatness, kurtosis,
+% peak frequency, peak-to-band, envelope RMS, envelope kurtosis, envelope crest factor \\
+% \hline
+% TD & 8 & 500 / 25 &
+% RMS, standard deviation, crest factor, kurtosis, skewness, peak-to-peak, line length, Teager MAV \\
+% \hline
+% Total & 37 & -- & LF (18), HF (11), TD (8) \\
+% \hline
+% \end{tabularx}
+% \par\smallskip\raggedright
+% THD: total harmonic distortion; MAV: mean absolute value. Subscripts of $E$ give frequency-band limits in hertz.
+% \end{table}
+
 \bibliographystyle{ieeetr}
 \bibliography{ref_revised}
 
-\appendices
-\section{Additional Experimental and Diagnostic Results}
-\label{app:additional_results}
+% \appendices
+% \section{Additional Experimental and Diagnostic Results}
+% \label{app:additional_results}
 
 
-This appendix provides the extracted feature definitions.
+% This appendix provides the extracted feature definitions.
 
 % BEGIN AUTHOR-REQUESTED COMMENTED APPENDIX: Representative FDIA Episodes
 % \subsection{Representative FDIA Episodes}
@@ -1356,10 +1350,10 @@ This appendix provides the extracted feature definitions.
 %
 % END AUTHOR-REQUESTED COMMENTED APPENDIX: Representative FDIA Episodes
 
-\subsection{Extracted Feature Set}
-\label{app:feature_set}
+% \subsection{Extracted Feature Set}
+% \label{app:feature_set}
 
-Table~\ref{tab:app_extracted_features} summarizes the extracted features used in the proposed LF/HF/TD pipeline. Each channel is represented using low-frequency spectral features, high-frequency spectral-envelope features, and time-domain statistical features.
+% Table~\ref{tab:app_extracted_features} summarizes the extracted features used in the proposed LF/HF/TD pipeline.
 
 
 
