@@ -1,9 +1,10 @@
-# Local compilation products and experiment-support materials.
-/main_revised.aux
-/main_revised.bbl
-/main_revised.blg
-/main_revised.log
-/main_revised.out
-/missfont.log
-/revision_materials/
-**/__pycache__/
+# Local LaTeX build files; publication PDFs remain tracked.
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
